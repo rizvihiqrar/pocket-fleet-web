@@ -8,7 +8,7 @@ import { sampleLibrary } from './helpers.mjs';
 const cars = sampleLibrary();
 const twin = cars[0];
 
-test('a Garage Shelf label matches the exact car', () => {
+test('a Pocket Fleet label matches the exact car', () => {
   const r = matchScan({ codes: [{ format: 'QR_CODE', text: labelPayload(twin.id) }] }, cars);
   assert.equal(r.outcome, 'match');
   assert.equal(r.car.id, twin.id);

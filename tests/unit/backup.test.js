@@ -15,8 +15,8 @@ test('a backup keeps cars, manual members, rules, match mode and dismissed sugge
 });
 
 test('a file that is not a backup is refused', () => {
-  assert.throws(() => fromBackup('{"hello":1}'), /not a Garage Shelf backup/);
-  assert.throws(() => fromBackup('nope'), /not a Garage Shelf backup/);
+  assert.throws(() => fromBackup('{"hello":1}'), /not a Pocket Fleet backup/);
+  assert.throws(() => fromBackup('nope'), /not a Pocket Fleet backup/);
 });
 
 test('CSV collection names rebuild manual collections and reuse existing ones', () => {

@@ -227,7 +227,7 @@ test.describe('backups keep collections', () => {
   test('a wrong file gives a plain message', async ({ page }) => {
     await open(page, '#/data');
     await page.locator('#import-json').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"hi":1}') });
-    await expect(page.locator('#json-msg')).toContainText('not a Garage Shelf backup');
+    await expect(page.locator('#json-msg')).toContainText('not a Pocket Fleet backup');
   });
 });
 

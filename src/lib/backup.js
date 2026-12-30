@@ -11,8 +11,8 @@ export function toBackup(cars, collections, dismissed = [], now = new Date()) {
 
 export function fromBackup(text) {
   let data;
-  try { data = JSON.parse(text); } catch { throw new Error('This file is not a Garage Shelf backup.'); }
-  if (data?.format !== BACKUP_FORMAT) throw new Error('This file is not a Garage Shelf backup.');
+  try { data = JSON.parse(text); } catch { throw new Error('This file is not a Pocket Fleet backup.'); }
+  if (data?.format !== BACKUP_FORMAT) throw new Error('This file is not a Pocket Fleet backup.');
   return {
     cars: (data.cars || []).filter((c) => c && String(c.name ?? '').trim()).map(makeCar),
     collections: (data.collections || []).map(makeCollection).filter((c) => c.name),

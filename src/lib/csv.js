@@ -48,7 +48,7 @@ export function fromCsv(text) {
   const rows = parseCsvRows(text);
   if (!rows.length) return { cars: [], skipped: [], memberships: new Map() };
   const header = rows[0].map((h) => h.trim());
-  if (!header.includes('name')) throw new Error('This file has no name column. Is it a Garage Shelf export?');
+  if (!header.includes('name')) throw new Error('This file has no name column. Is it a Pocket Fleet export?');
   const cars = [];
   const skipped = [];
   const memberships = new Map(); // carId -> collection names found in the file

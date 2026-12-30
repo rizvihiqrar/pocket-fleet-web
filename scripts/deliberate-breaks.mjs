@@ -8,7 +8,7 @@ const breaks = [
   ['CSV export drops the id column', 'src/lib/csv.js', "export const COLUMNS = ['id', 'name',", "export const COLUMNS = ['name',"],
   ['Owned car shown green', 'src/lib/library.js', "tone: 'red', icon: '\\u2716'", "tone: 'green', icon: '\\u2716'"],
   ['Print sheet drops one label', 'src/lib/label.js', 'return cars.map((c) => ({ id: c.id', 'return cars.slice(1).map((c) => ({ id: c.id'],
-  ['Unknown label matches the first car', 'src/lib/matcher.js', "labelProblem = 'This is a Garage Shelf label, but no car in this library has that id.';", "return match(cars[0], 'label', 'exact', 'wrong');"],
+  ['Unknown label matches the first car', 'src/lib/matcher.js', "labelProblem = 'This is a Pocket Fleet label, but no car in this library has that id.';", "return match(cars[0], 'label', 'exact', 'wrong');"],
   ['Duplicates counts single copies', 'src/lib/library.js', 'isOwned(c) && c.quantity > 1', 'isOwned(c) && c.quantity > 0'],
   ['Missing by series forgets the owned count', 'src/lib/library.js', 'if (isOwned(c)) row.owned += 1;\n    else row.missing.push(c);', 'row.missing.push(c);'],
   ['Barcode shared by two cars picks the first', 'src/lib/matcher.js', 'if (pool.length === 1)', 'if (pool.length >= 1)'],

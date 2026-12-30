@@ -1,5 +1,5 @@
 // Storage on the device: IndexedDB. Cars, collections and photos never leave the browser.
-const NAME = 'garage-shelf';
+const NAME = 'pocket-fleet';
 let dbPromise;
 
 function open() {

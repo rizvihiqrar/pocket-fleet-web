@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" role="img" aria-label="Garage Shelf: a diecast collection keeper with an offline photo scan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240" role="img" aria-label="Pocket Fleet: a diecast collection keeper with an offline photo scan">
   <rect width="1200" height="240" fill="#0e1013"/>
   <rect x="0" y="228" width="1200" height="12" fill="#d97757"/>
   <g transform="translate(70 60)"><path d="M0 110h150l-10-34-30-24H50L20 76z" fill="#d97757"/><circle cx="48" cy="114" r="20" fill="#0e1013" stroke="#d97757" stroke-width="10"/><circle cx="112" cy="114" r="20" fill="#0e1013" stroke="#d97757" stroke-width="10"/></g>
-  <text x="270" y="115" font-family="Roboto, Arial, sans-serif" font-size="62" font-weight="700" fill="#eceae6">Garage Shelf</text>
+  <text x="270" y="115" font-family="Roboto, Arial, sans-serif" font-size="62" font-weight="700" fill="#eceae6">Pocket Fleet</text>
   <text x="272" y="165" font-family="Roboto, Arial, sans-serif" font-size="28" fill="#a7adb8">A diecast collection keeper. Scan the card and know what you own.</text>
 </svg>

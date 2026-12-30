@@ -1,6 +1,6 @@
-# Garage Shelf data format
+# Pocket Fleet data format
 
-The web app (`garage-shelf-web`) and the Expo app share this format, so a backup from one opens in the other.
+The web app (`pocket-fleet-web`) and the Expo app share this format, so a backup from one opens in the other.
 
 ## Car fields
 
@@ -39,6 +39,8 @@ Columns, in this order (the first eleven are the original format, so older files
 Quoting follows RFC 4180. `collections` holds the names of the manual collections the car is in, joined with `; `. Importing creates or reuses manual collections by name (case does not matter). Automatic-collection rules are not in the CSV.
 
 ## JSON backup (the complete one)
+
+The `format` value stays `garage-shelf-backup` (the app's earlier working name) so backups made at any time open in both apps.
 
 ```json
 {

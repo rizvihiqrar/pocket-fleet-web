@@ -22,5 +22,5 @@ test('works offline after the first visit, including the text scan', async ({ pa
   await scanFile(page, 'card-03-blur.jpg'); // needs OCR, so the engine must come from the cache
   await expect(page.locator('#verdict')).toContainText('Deora II');
   await scanFile(page, 'label-06.jpg');
-  await expect(page.locator('#verdict')).toContainText('Garage Shelf label');
+  await expect(page.locator('#verdict')).toContainText('Pocket Fleet label');
 });

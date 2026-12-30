@@ -196,7 +196,7 @@ async function viewCar(id) {
   $main.innerHTML = `<h2>${isNew ? 'Add Car' : esc(car.name)}</h2>
   ${isNew ? '' : `<p>${statusBadge(car)}</p>`}
   ${isNew ? `<section class="card" aria-labelledby="lens-h"><h3 id="lens-h">Paste A Lens Answer</h3>
-    <p class="muted">Garage Shelf does not connect to Google Lens. Open Lens in another tab, take the photo there, then paste the title it gives, like <i>silver 1989 Toyota Corolla</i>. The app suggests the fields and you confirm.</p>
+    <p class="muted">Pocket Fleet does not connect to Google Lens. Open Lens in another tab, take the photo there, then paste the title it gives, like <i>silver 1989 Toyota Corolla</i>. The app suggests the fields and you confirm.</p>
     <p><a href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Open Google Lens</a></p>
     <label for="lens-text">Lens Title</label><input id="lens-text" type="text" placeholder="silver 1989 Toyota Corolla">
     <div class="row"><button type="button" class="primary" id="lens-read">Read It</button></div>
@@ -218,7 +218,7 @@ async function viewCar(id) {
   <section class="card" aria-labelledby="photo-h"><h3 id="photo-h">Photo</h3>
     ${photo ? `<img class="preview" src="${photo}" alt="Photo of ${esc(car.name)}">` : '<p class="muted">No photo yet.</p>'}
     <div class="row"><label class="btn" for="photo-file">${photo ? 'Replace Photo' : 'Add Photo'}</label><input id="photo-file" class="sr" type="file" accept="image/*" capture="environment"></div></section>
-  <section class="card" aria-labelledby="qr-h"><h3 id="qr-h">Garage Shelf Label</h3>
+  <section class="card" aria-labelledby="qr-h"><h3 id="qr-h">Pocket Fleet Label</h3>
     <p class="muted">A QR code for this car. Scan it later to find this exact car in your library.</p>
     <div class="qr" id="qr">${qrSvg(labelPayload(car.id))}</div><p class="hint"><code>${esc(car.id)}</code></p>
     <div class="row"><button type="button" class="primary" id="print-one">Print Label</button><button type="button" id="png-one">Download PNG</button></div></section>`}`;
@@ -501,8 +501,8 @@ function viewData() {
   <section class="card"><h3>Sample Entries</h3><p class="muted">About 20 real model names with sample numbers, for trying the app.</p>
     <div class="row"><button type="button" id="load-sample2">Load Sample Entries</button></div></section>`;
   const stamp = new Date().toISOString().slice(0, 10);
-  document.getElementById('export').addEventListener('click', () => download(new Blob([toCsv(cars, manualNamesByCar())], { type: 'text/csv' }), `garage-shelf-${stamp}.csv`));
-  document.getElementById('export-json').addEventListener('click', () => download(new Blob([toBackup(cars, collections, dismissed)], { type: 'application/json' }), `garage-shelf-backup-${stamp}.json`));
+  document.getElementById('export').addEventListener('click', () => download(new Blob([toCsv(cars, manualNamesByCar())], { type: 'text/csv' }), `pocket-fleet-${stamp}.csv`));
+  document.getElementById('export-json').addEventListener('click', () => download(new Blob([toBackup(cars, collections, dismissed)], { type: 'application/json' }), `pocket-fleet-backup-${stamp}.json`));
   document.getElementById('import-file').addEventListener('change', async (e) => {
     const f = e.target.files[0];
     const msg = document.getElementById('import-msg');
@@ -596,7 +596,7 @@ function stopCamera() { stream?.getTracks().forEach((t) => t.stop()); stream = n
 function viewScan(mode) {
   const shop = mode === 'shop';
   $main.innerHTML = `<h2>${shop ? 'Shop Trip' : 'Scan A Card'}</h2>
-  <p class="muted">${shop ? 'Check a card on the peg before you buy. Green means not owned, red means already owned, amber means on your wishlist.' : 'Take a photo of a car, its card or a Garage Shelf label. The app reads the QR label, barcode and printed text on this device.'}
+  <p class="muted">${shop ? 'Check a card on the peg before you buy. Green means not owned, red means already owned, amber means on your wishlist.' : 'Take a photo of a car, its card or a Pocket Fleet label. The app reads the QR label, barcode and printed text on this device.'}
   Nothing is uploaded and no signal is needed.</p>
   <div class="card">
     <div class="row"><label class="btn primary" for="scan-file">${shop ? 'Check A Card' : 'Take Or Choose Photo'}</label><input id="scan-file" class="sr" type="file" accept="image/*" capture="environment">
@@ -641,7 +641,7 @@ function viewScan(mode) {
   function showResult(result, thumb, shopMode) {
     const car = result.car;
     const v = shopVerdict(car);
-    const via = { label: 'Garage Shelf label', barcode: 'package barcode', 'toy-number': 'toy number', 'toy-number+name': 'toy number and name', 'name+series': 'name and series', name: 'name' }[result.via] || '';
+    const via = { label: 'Pocket Fleet label', barcode: 'package barcode', 'toy-number': 'toy number', 'toy-number+name': 'toy number and name', 'name+series': 'name and series', name: 'name' }[result.via] || '';
     let html = `<div class="verdict ${v.tone}" id="verdict" tabindex="-1" role="status"><p class="big"><span class="icon" aria-hidden="true">${v.icon}</span>${esc(v.label)}</p>`;
     if (car) {
       html += `<p><b>${esc(car.name)}</b> ${esc([car.series, car.year, car.toyNumber].filter(Boolean).join(' \u00b7 '))}</p><p>${esc(v.text)}</p>
@@ -683,7 +683,7 @@ function viewScan(mode) {
 }
 
 // ---------------------------------------------------------------- Router
-const THEME_KEY = 'gs-theme';
+const THEME_KEY = 'pf-theme';
 function applyTheme(t) {
   if (t) document.documentElement.dataset.theme = t;
   const dark = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) === 'dark';
@@ -708,7 +708,7 @@ async function route() {
   else if (name === 'labels') viewLabels(params);
   else if (name === 'data') viewData();
   else viewLibrary(params);
-  document.title = `${$main.querySelector('h2')?.textContent || 'Library'} - Garage Shelf`;
+  document.title = `${$main.querySelector('h2')?.textContent || 'Library'} - Pocket Fleet`;
 }
 
 async function boot() {

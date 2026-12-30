@@ -1,4 +1,4 @@
-name: Garage Shelf Web CI
+name: Pocket Fleet Web CI
 
 on:
   push:

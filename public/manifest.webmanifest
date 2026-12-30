@@ -1,6 +1,6 @@
 {
-  "name": "Garage Shelf: A Diecast Collection Keeper",
-  "short_name": "Garage Shelf",
+  "name": "Pocket Fleet: A Diecast Collection Keeper",
+  "short_name": "Pocket Fleet",
   "description": "Diecast collection and wishlist keeper with an offline photo scan.",
   "start_url": "./",
   "scope": "./",

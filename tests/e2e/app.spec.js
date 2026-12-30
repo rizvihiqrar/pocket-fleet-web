@@ -58,7 +58,7 @@ test.describe('library', () => {
     await setStatus(page, 'sample-03', 'owned', 1);
     await open(page, '#/data');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
-    expect(dl.suggestedFilename()).toMatch(/^garage-shelf-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(dl.suggestedFilename()).toMatch(/^pocket-fleet-\d{4}-\d{2}-\d{2}\.csv$/);
     const path = await dl.path();
     const text = await readFile(path, 'utf8');
     expect(text).toContain('sample-03,Deora II');
