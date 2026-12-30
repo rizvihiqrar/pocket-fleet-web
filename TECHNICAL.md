@@ -95,7 +95,7 @@ One real bug was found by the offline test: built module scripts are requested w
 
 | File | What |
 | --- | --- |
-| `generate.mjs` | Draws the synthetic images (seeded, same output every run) |
+| `generate.mjs` | Draws the synthetic images (fixed random sequence, same output every run) |
 | `images/` | 53 synthetic JPEGs: 40 cards (20 cars, two variants each), 6 QR labels, 2 bad labels, 3 cards for cars not in the library, 2 unreadable |
 | `answers.json` | File, expected toy number or `not sure`, note |
 | `engines-node.mjs` | Node image loading and OCR paths; the recognition code itself is the app's |

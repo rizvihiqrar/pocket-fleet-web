@@ -1,5 +1,5 @@
 // Draws the SYNTHETIC scanner test set: rendered card and label images, not photos of real cars.
-// Deterministic (seeded), so running it twice gives the same files. Real photos go in
+// Deterministic (fixed random sequence), so running it twice gives the same files. Real photos go in
 // tests/scanner-set/real/ (see the README), never in this folder.
 import { createCanvas } from '@napi-rs/canvas';
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
