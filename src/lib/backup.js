@@ -3,7 +3,7 @@
 import { makeCar } from './library.js';
 import { makeCollection } from './collections.js';
 
-export const BACKUP_FORMAT = 'garage-shelf-backup';
+export const BACKUP_FORMAT = 'pocket-fleet-backup';
 
 export function toBackup(cars, collections, dismissed = [], now = new Date()) {
   return JSON.stringify({ format: BACKUP_FORMAT, version: 1, exportedAt: now.toISOString(), cars, collections, dismissedSuggestions: dismissed }, null, 2);

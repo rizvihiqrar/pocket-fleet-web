@@ -26,3 +26,8 @@ test('CSV collection names rebuild manual collections and reuse existing ones', 
   assert.deepEqual(out.find((c) => c.id === 'm1').carIds, ['a', 'b']);
   assert.deepEqual(out.find((c) => c.name === 'New One').carIds, ['b']);
 });
+
+test('the old working-name format id is not accepted', () => {
+  assert.throws(() => fromBackup('{"format":"garage-shelf-backup","version":1,"cars":[],"collections":[]}'), /not a Pocket Fleet backup/);
+  assert.equal(JSON.parse(toBackup([], [])).format, 'pocket-fleet-backup');
+});

@@ -183,7 +183,7 @@ test.describe('backups keep collections', () => {
     const [jsonDl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export Backup' }).click()]);
     const jsonPath = await jsonDl.path();
     const backup = JSON.parse(await readFile(jsonPath, 'utf8'));
-    expect(backup.format).toBe('garage-shelf-backup');
+    expect(backup.format).toBe('pocket-fleet-backup');
     expect(backup.collections.map((c) => c.name).sort()).toEqual(['Fords', 'Garage']);
     expect(backup.collections.find((c) => c.name === 'Fords').rules[0]).toMatchObject({ field: 'make', op: 'is', value: 'Ford' });
     const [csvDl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);

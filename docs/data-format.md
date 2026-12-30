@@ -1,5 +1,7 @@
 # Pocket Fleet data format
 
+> The web app and the Expo app use the same backup `format` id, `pocket-fleet-backup`, and the same fields, so a backup from one opens in the other.
+
 The web app (`pocket-fleet-web`) and the Expo app share this format, so a backup from one opens in the other.
 
 ## Car fields
@@ -40,11 +42,11 @@ Quoting follows RFC 4180. `collections` holds the names of the manual collection
 
 ## JSON backup (the complete one)
 
-The `format` value stays `garage-shelf-backup` (the app's earlier working name) so backups made at any time open in both apps.
+The `format` value is `pocket-fleet-backup`. The old working-name id is not accepted.
 
 ```json
 {
-  "format": "garage-shelf-backup",
+  "format": "pocket-fleet-backup",
   "version": 1,
   "exportedAt": "2026-12-30T12:00:00.000Z",
   "cars": [ { "id": "...", "name": "...", "tags": ["jdm"] } ],

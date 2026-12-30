@@ -93,7 +93,7 @@ All in `src/lib/collections.js`, browser-free and unit tested. The data format i
 
 A car: `id, name, series, year, toyNumber, barcode, colour, treasureHunt, status, quantity, notes` plus `make, model, modelYear, line, vehicleType, condition, dateAcquired, price, tags, dateAdded` (full table in docs/data-format.md). Collections and dismissed suggestions are in a second store. Stored in IndexedDB on the device; photos go in a second store as downscaled JPEGs (900 px).
 
-CSV columns are the car fields in that order plus `collections` (manual collection names), quoted per RFC 4180 (commas, quotes and new lines survive). Older CSV files with only the first eleven columns still import. Automatic rules are not in the CSV; the **JSON backup** (`garage-shelf-backup`, cars, collections with rules, dismissed suggestions) holds everything. Import merges by id (imported rows win) and skips rows without a name. Photos are not in the CSV.
+CSV columns are the car fields in that order plus `collections` (manual collection names), quoted per RFC 4180 (commas, quotes and new lines survive). Older CSV files with only the first eleven columns still import. Automatic rules are not in the CSV; the **JSON backup** (`pocket-fleet-backup`, cars, collections with rules, dismissed suggestions) holds everything. Import merges by id (imported rows win) and skips rows without a name. Photos are not in the CSV.
 
 "Missing from each series" is computed over the cars in the library, so add the cars of a series you are collecting (status Not Owned) to see what is missing.
 
