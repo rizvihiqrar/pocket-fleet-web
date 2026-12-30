@@ -27,6 +27,7 @@ jobs:
       - run: npm run prepare:ocr
       - run: npm run lint
       - run: npm run check:wording
+      - run: npm run check:races
       - run: npm run test:unit
       # Runs the app's recognition code over every synthetic image (and your real photos if added).
       # Fails under 90 percent.

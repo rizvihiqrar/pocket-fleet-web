@@ -32,3 +32,13 @@ export async function scanFile(page, file) {
   await page.locator('#scan-file').setInputFiles(IMG(file));
   await expect(page.locator('#verdict')).toBeVisible({ timeout: 60000 });
 }
+
+// Deletes the car or collection on the page you are on, and WAITS until the app has finished and moved on.
+// Without the wait, the app's own redirect after the delete lands later and overwrites the next page the
+// test opened (first seen on the Linux runner as a timeout waiting for #import-file).
+export async function deleteOnPage(page, what) {
+  const after = what === 'Car' ? /#\/library$/ : /#\/collections$/;
+  page.once('dialog', (d) => d.accept());
+  await page.getByRole('button', { name: `Delete ${what}` }).click();
+  await page.waitForFunction((re) => new RegExp(re).test(location.hash), after.source);
+}
