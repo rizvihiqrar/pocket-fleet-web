@@ -71,3 +71,57 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox
       # Every browser test repeated, with failOnFlakyTests on: one flaky pass fails the PR.
       - run: npx playwright test --repeat-each=3 --workers=2
+
+  # ---- GitHub Pages ----
+  # Only on a push to main, and only after lint, unit, the scanner set and the browser tests all pass.
+  # Only the repository owner can turn Pages on (Settings, Pages, Source = GitHub Actions). Until then the
+  # gate says so in a notice and the deploy job is skipped, so main stays green.
+  pages-gate:
+    name: Is Pages turned on?
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      enabled: ${{ steps.gate.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/pages-gate.mjs
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: pages-gate
+    if: needs.pages-gate.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # base is './', so the same build works at /pocket-fleet-web/ (proved by the sub-path browser test).
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
