@@ -1,4 +1,4 @@
-name: CI
+name: Garage Shelf Web CI
 
 on:
   push:

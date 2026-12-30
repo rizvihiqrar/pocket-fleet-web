@@ -16,6 +16,7 @@ test.describe('library', () => {
     await page.getByRole('button', { name: 'Save Car' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Name is required' })).toBeVisible();
     await page.getByLabel('Name').fill('Test Racer');
+    await page.getByText('More Details').click();
     await page.getByLabel('Series').fill('My Series');
     await page.getByLabel('Toy Number').fill('hab12');
     await page.getByLabel('Status').selectOption('owned');
@@ -42,8 +43,8 @@ test.describe('library', () => {
     await page.getByLabel('Show').selectOption('wishlist');
     await expect(page.getByRole('listitem').filter({ hasText: 'Bone Shaker' })).toBeVisible();
     await page.getByLabel('Show').selectOption('all');
-    await page.getByLabel('Search Cars').fill('hkg');
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByLabel('Search', { exact: true }).fill('hkg');
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.getByRole('list', { name: 'Cars' }).getByRole('listitem')).toHaveCount(5);
     await open(page, '#/series');
     const a = page.locator('section', { has: page.getByRole('heading', { name: 'Sample Series A' }) });
@@ -57,7 +58,7 @@ test.describe('library', () => {
     await setStatus(page, 'sample-03', 'owned', 1);
     await open(page, '#/data');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export CSV' }).click()]);
-    expect(dl.suggestedFilename()).toMatch(/^hot-wheels-keeper-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(dl.suggestedFilename()).toMatch(/^garage-shelf-\d{4}-\d{2}-\d{2}\.csv$/);
     const path = await dl.path();
     const text = await readFile(path, 'utf8');
     expect(text).toContain('sample-03,Deora II');
@@ -143,7 +144,7 @@ test.describe('look and feel', () => {
       await loadSamples(page);
       await setStatus(page, 'sample-01', 'owned', 2);
       await setStatus(page, 'sample-02', 'wishlist');
-      for (const hash of ['#/library', '#/scan', '#/shop', '#/series', '#/labels?by=series', '#/data', '#/car/sample-01', '#/car/new']) {
+      for (const hash of ['#/library', '#/scan', '#/shop', '#/series', '#/collections', '#/labels?by=series', '#/data', '#/car/sample-01', '#/car/new']) {
         await open(page, hash);
         await expectNoAxeViolations(page);
       }

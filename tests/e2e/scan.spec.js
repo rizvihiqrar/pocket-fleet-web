@@ -9,7 +9,7 @@ test.describe('scan and shop trip', () => {
     await setStatus(page, 'sample-04', 'wishlist'); // Rodger Dodger: wishlist
   });
 
-  test('a Keeper label of an owned car is red, with words and an icon', async ({ page }) => {
+  test('a Garage Shelf label of an owned car is red, with words and an icon', async ({ page }) => {
     await open(page, '#/shop');
     await scanFile(page, 'label-03.jpg');
     const v = page.locator('#verdict');
@@ -17,7 +17,7 @@ test.describe('scan and shop trip', () => {
     await expect(v).toContainText('Already Owned');
     await expect(v).toContainText('Do not buy a duplicate');
     await expect(v).toContainText('Deora II');
-    await expect(v).toContainText('Keeper label');
+    await expect(v).toContainText('Garage Shelf label');
   });
 
   test('a card by its barcode: a car not owned is green', async ({ page }) => {

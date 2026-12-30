@@ -33,6 +33,24 @@ const rows = [
   ['Dodge Charger', 'Sample Series D', 2020, 'JBR59', 'Black'],
 ];
 
+// Real-car details only where the name states them. Fantasy castings (Twin Mill, Bone Shaker...) have none.
+const real = {
+  "'67 Camaro": ['Chevrolet', 'Camaro', '1967'],
+  "'55 Chevy Bel Air Gasser": ['Chevrolet', 'Bel Air', '1955'],
+  'Nissan Skyline GT-R (BNR34)': ['Nissan', 'Skyline GT-R', ''],
+  'Volkswagen Beetle': ['Volkswagen', 'Beetle', ''],
+  "'71 Datsun 510": ['Datsun', '510', '1971'],
+  'Mazda RX-7': ['Mazda', 'RX-7', ''],
+  'Porsche 911 GT3': ['Porsche', '911 GT3', ''],
+  'Lamborghini Countach': ['Lamborghini', 'Countach', ''],
+  'Ford Mustang': ['Ford', 'Mustang', ''],
+  'Honda Civic Si': ['Honda', 'Civic Si', ''],
+  'Toyota Supra': ['Toyota', 'Supra', ''],
+  'Corvette Stingray': ['Chevrolet', 'Corvette Stingray', ''],
+  'Fiat 500': ['Fiat', '500', ''],
+  'Dodge Charger': ['Dodge', 'Charger', ''],
+};
+
 const cars = rows.map(([name, series, year, toyNumber, colour], i) => ({
   id: `sample-${String(i + 1).padStart(2, '0')}`,
   name,
@@ -45,6 +63,16 @@ const cars = rows.map(([name, series, year, toyNumber, colour], i) => ({
   status: 'none',
   quantity: 0,
   notes: 'Sample entry, add your own',
+  make: (real[name] || [])[0] || '',
+  model: (real[name] || [])[1] || '',
+  modelYear: (real[name] || [])[2] || '',
+  line: 'Hot Wheels',
+  vehicleType: 'car',
+  condition: '',
+  dateAcquired: '',
+  price: '',
+  tags: [],
+  dateAdded: '2026-01-01',
 }));
 
 writeFileSync('data/starter-catalogue.json', JSON.stringify({

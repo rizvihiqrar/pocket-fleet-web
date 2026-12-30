@@ -35,3 +35,23 @@ test('merge updates cars with the same id and adds new ones', () => {
 test('parser handles a byte order mark and blank lines', () => {
   assert.deepEqual(parseCsvRows('\uFEFFa,b\n\n1,2\n'), [['a', 'b'], ['1', '2']]);
 });
+
+test('every new field survives a CSV round trip, including tags and collection names', async () => {
+  const { COLUMNS } = await import('../../src/lib/csv.js');
+  const car = makeCar({ id: 'n1', name: 'Corolla', make: 'Toyota', model: 'Corolla', modelYear: '1989', colour: 'Silver', line: 'Matchbox', vehicleType: 'van', condition: 'carded', dateAcquired: '2026-05-01', price: '3.50', tags: ['jdm', 'blue; odd'], dateAdded: '2026-05-02' });
+  const csv = toCsv([car], new Map([['n1', ['Garage', 'Silver Cars']]]));
+  assert.ok(COLUMNS.includes('collections'));
+  const back = fromCsv(csv);
+  assert.deepEqual(back.cars[0], { ...car, tags: ['jdm', 'blue', 'odd'] }, 'a semicolon inside a tag splits it: tags are plain words');
+  assert.deepEqual(back.memberships.get('n1'), ['Garage', 'Silver Cars']);
+});
+
+test('an old CSV with only the first eleven columns still imports, with sensible defaults', () => {
+  const old = 'id,name,series,year,toyNumber,barcode,colour,treasureHunt,status,quantity,notes\r\nx1,Twin Mill,Series A,2024,HCT05,099990100005,Orange,none,owned,1,old file\r\n';
+  const { cars } = fromCsv(old);
+  assert.equal(cars[0].id, 'x1');
+  assert.equal(cars[0].line, 'Hot Wheels');
+  assert.equal(cars[0].vehicleType, 'car');
+  assert.equal(cars[0].make, '');
+  assert.deepEqual(cars[0].tags, []);
+});

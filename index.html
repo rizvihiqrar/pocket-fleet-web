@@ -4,22 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e1013">
-  <meta name="description" content="A phone-first Hot Wheels collection keeper with an offline photo scan. Everything stays on your device.">
+  <meta name="description" content="Garage Shelf: a phone-first diecast collection keeper for Hot Wheels, Matchbox and other 1:64 cars, with an offline photo scan. Everything stays on your device.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon.svg">
-  <title>Hot Wheels Keeper</title>
+  <title>Garage Shelf: A Diecast Collection Keeper</title>
 </head>
 <body>
   <a class="skip" href="#main">Skip To Content</a>
   <header class="top">
-    <h1 class="brand"><span aria-hidden="true" class="logo"></span>Hot Wheels Keeper</h1>
+    <h1 class="brand"><span aria-hidden="true" class="logo"></span>Garage Shelf</h1>
     <button type="button" class="ghost" id="theme-toggle" aria-pressed="false">Switch Theme</button>
   </header>
   <nav class="tabs" aria-label="Main">
     <a href="#/library" data-route="library">Library</a>
     <a href="#/scan" data-route="scan">Scan</a>
     <a href="#/shop" data-route="shop">Shop Trip</a>
+    <a href="#/collections" data-route="collections">Collections</a>
     <a href="#/series" data-route="series">Series</a>
     <a href="#/labels" data-route="labels">Labels</a>
     <a href="#/data" data-route="data">Data</a>
@@ -27,7 +28,7 @@
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
     <p>Everything stays on this device. No uploads, no accounts.</p>
-    <p>Not affiliated with Mattel. Hot Wheels is a trademark of its owner. Sample entries are for trying the app: add your own.</p>
+    <p>Not affiliated with Mattel. Hot Wheels and Matchbox are trademarks of their owners. Sample entries are for trying the app: add your own.</p>
   </footer>
   <div id="sheet" class="sheet" hidden></div>
   <script type="module" src="/src/main.js"></script>

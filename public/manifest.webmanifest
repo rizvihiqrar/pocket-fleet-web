@@ -1,7 +1,7 @@
 {
-  "name": "Hot Wheels Keeper",
-  "short_name": "HW Keeper",
-  "description": "Collection and wishlist keeper with an offline photo scan.",
+  "name": "Garage Shelf: A Diecast Collection Keeper",
+  "short_name": "Garage Shelf",
+  "description": "Diecast collection and wishlist keeper with an offline photo scan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

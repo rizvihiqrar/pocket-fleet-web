@@ -8,11 +8,20 @@ const breaks = [
   ['CSV export drops the id column', 'src/lib/csv.js', "export const COLUMNS = ['id', 'name',", "export const COLUMNS = ['name',"],
   ['Owned car shown green', 'src/lib/library.js', "tone: 'red', icon: '\\u2716'", "tone: 'green', icon: '\\u2716'"],
   ['Print sheet drops one label', 'src/lib/label.js', 'return cars.map((c) => ({ id: c.id', 'return cars.slice(1).map((c) => ({ id: c.id'],
-  ['Unknown label matches the first car', 'src/lib/matcher.js', "labelProblem = 'This is a Keeper label, but no car in this library has that id.';", "return match(cars[0], 'label', 'exact', 'wrong');"],
+  ['Unknown label matches the first car', 'src/lib/matcher.js', "labelProblem = 'This is a Garage Shelf label, but no car in this library has that id.';", "return match(cars[0], 'label', 'exact', 'wrong');"],
   ['Duplicates counts single copies', 'src/lib/library.js', 'isOwned(c) && c.quantity > 1', 'isOwned(c) && c.quantity > 0'],
   ['Missing by series forgets the owned count', 'src/lib/library.js', 'if (isOwned(c)) row.owned += 1;\n    else row.missing.push(c);', 'row.missing.push(c);'],
   ['Barcode shared by two cars picks the first', 'src/lib/matcher.js', 'if (pool.length === 1)', 'if (pool.length >= 1)'],
   ['Look-alike repair removed', 'src/lib/ocr-parse.js', 'const head = [...t.slice(0, letters)].map((ch) => (/\\d/.test(ch) ? TO_LETTER[ch] : ch));', 'const head = [...t.slice(0, letters)];'],
+  ['Rule "between" ignores the upper bound', 'src/lib/collections.js', 'return n >= Math.min(lo, hi) && n <= Math.max(lo, hi);', 'return n >= Math.min(lo, hi);'],
+  ['Automatic collection needs only one rule when "all"', 'src/lib/collections.js', 'rules.every((r) => ruleMatches(c, r))', 'rules.some((r) => ruleMatches(c, r))'],
+  ['Suggestion at two cars instead of three', 'src/lib/collections.js', 'export const SUGGEST_AT = 3;', 'export const SUGGEST_AT = 2;'],
+  ['Dismissed suggestion offered again', 'src/lib/collections.js', 'if (g.n < SUGGEST_AT || dismissed.includes(id)) continue;', 'if (g.n < SUGGEST_AT) continue;'],
+  ['Blank values go first when sorting', 'src/lib/collections.js', 'if (!av !== !bv) return av ? -1 : 1; // blanks last', ''],
+  ['Lens parser accepts years before 1950', 'src/lib/lens.js', 'y >= 1950 && y <= max', 'y >= 1900 && y <= max'],
+  ['Lens parser forgets the make aliases', 'src/lib/lens.js', 'for (const [alias, mk] of Object.entries(MAKE_ALIASES)) {', 'for (const [alias, mk] of Object.entries({})) {'],
+  ['CSV drops the collections column', 'src/lib/csv.js', "'tags', 'dateAdded', 'collections'];", "'tags', 'dateAdded'];"],
+  ['Backup forgets the rules', 'src/lib/collections.js', "rules: kind === 'auto' ? (fields.rules || [])", "rules: kind === 'auto' ? ([] || [])"],
 ];
 
 let missed = 0;

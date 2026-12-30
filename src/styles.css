@@ -153,3 +153,13 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--line)
   body.printing-labels .sheet.plain { gap: 4mm; }
 }
 [hidden] { display: none !important; }
+
+details#more { margin: 0.75rem 0; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+fieldset.plain { border: 0; margin: 0.5rem 0; padding: 0; }
+fieldset.plain legend { font-weight: 500; padding: 0; }
+fieldset.rule { border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.5rem 0.8rem 0.8rem; margin: 0.6rem 0; }
+label.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; font-weight: 400; margin: 0; }
+.car .pick { width: 1.5rem; height: 1.5rem; flex: none; }
+.car > button { flex: none; }
+.suggest { border-color: var(--accent); }

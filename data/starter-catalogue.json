@@ -12,7 +12,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "",
+      "model": "",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-02",
@@ -25,7 +35,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "",
+      "model": "",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-03",
@@ -38,7 +58,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "",
+      "model": "",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-04",
@@ -51,7 +81,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "",
+      "model": "",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-05",
@@ -64,7 +104,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "",
+      "model": "",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-06",
@@ -77,7 +127,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "",
+      "model": "",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-07",
@@ -90,7 +150,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Chevrolet",
+      "model": "Camaro",
+      "modelYear": "1967",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-08",
@@ -103,7 +173,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Chevrolet",
+      "model": "Bel Air",
+      "modelYear": "1955",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-09",
@@ -116,7 +196,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Nissan",
+      "model": "Skyline GT-R",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-10",
@@ -129,7 +219,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Volkswagen",
+      "model": "Beetle",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-11",
@@ -142,7 +242,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Datsun",
+      "model": "510",
+      "modelYear": "1971",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-12",
@@ -155,7 +265,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Mazda",
+      "model": "RX-7",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-13",
@@ -168,7 +288,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Porsche",
+      "model": "911 GT3",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-14",
@@ -181,7 +311,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Lamborghini",
+      "model": "Countach",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-15",
@@ -194,7 +334,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Ford",
+      "model": "Mustang",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-16",
@@ -207,7 +357,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Honda",
+      "model": "Civic Si",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-17",
@@ -220,7 +380,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Toyota",
+      "model": "Supra",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-18",
@@ -233,7 +403,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Chevrolet",
+      "model": "Corvette Stingray",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-19",
@@ -246,7 +426,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Fiat",
+      "model": "500",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     },
     {
       "id": "sample-20",
@@ -259,7 +449,17 @@
       "treasureHunt": "none",
       "status": "none",
       "quantity": 0,
-      "notes": "Sample entry, add your own"
+      "notes": "Sample entry, add your own",
+      "make": "Dodge",
+      "model": "Charger",
+      "modelYear": "",
+      "line": "Hot Wheels",
+      "vehicleType": "car",
+      "condition": "",
+      "dateAcquired": "",
+      "price": "",
+      "tags": [],
+      "dateAdded": "2026-01-01"
     }
   ]
 }

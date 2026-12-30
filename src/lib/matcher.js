@@ -47,8 +47,8 @@ export function matchScan({ codes = [], ocrText = '' }, cars) {
     const p = parseLabel(code.text);
     if (!p.ok) { labelProblem = 'This label looks damaged or altered, so it is not trusted.'; continue; }
     const car = cars.find((c) => c.id === p.id);
-    if (car) return match(car, 'label', 'exact', 'Matched by its Keeper QR label.');
-    labelProblem = 'This is a Keeper label, but no car in this library has that id.';
+    if (car) return match(car, 'label', 'exact', 'Matched by its Garage Shelf QR label.');
+    labelProblem = 'This is a Garage Shelf label, but no car in this library has that id.';
   }
   if (labelProblem) return notSure(labelProblem);
 

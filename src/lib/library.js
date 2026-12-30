@@ -1,6 +1,23 @@
 // Pure collection logic: no browser, no storage. Everything here is unit tested.
 export const STATUSES = ['owned', 'wishlist', 'none'];
 export const TH_FLAGS = ['none', 'th', 'sth'];
+export const LINES = ['Hot Wheels', 'Matchbox', 'Other'];
+export const VEHICLE_TYPES = ['car', 'truck', 'van', 'bike', 'other'];
+export const CONDITIONS = ['carded', 'opened', 'loose', 'damaged'];
+
+export const today = () => new Date().toISOString().slice(0, 10);
+
+// Tags are free words. Stored as a list, written to CSV as "a; b; c".
+export function parseTags(v) {
+  const list = Array.isArray(v) ? v : String(v ?? '').split(/[;,]/);
+  return [...new Set(list.map((t) => String(t).trim()).filter(Boolean))];
+}
+
+const pick = (v, allowed, fallback) => {
+  const s = String(v ?? '').trim();
+  const hit = allowed.find((a) => a.toLowerCase() === s.toLowerCase());
+  return hit ?? fallback;
+};
 
 export function newId() {
   const bytes = new Uint8Array(5);
@@ -23,6 +40,16 @@ export function makeCar(fields = {}) {
     status,
     quantity: Number.isFinite(qty) && qty >= 0 ? qty : status === 'owned' ? 1 : 0,
     notes: String(fields.notes ?? '').trim(),
+    make: String(fields.make ?? '').trim(),
+    model: String(fields.model ?? '').trim(),
+    modelYear: String(fields.modelYear ?? '').trim(),
+    line: pick(fields.line, LINES, 'Hot Wheels'),
+    vehicleType: pick(fields.vehicleType, VEHICLE_TYPES, 'car'),
+    condition: pick(fields.condition, CONDITIONS, ''),
+    dateAcquired: String(fields.dateAcquired ?? '').trim(),
+    price: String(fields.price ?? '').trim(),
+    tags: parseTags(fields.tags),
+    dateAdded: String(fields.dateAdded ?? '').trim() || today(),
   };
 }
 

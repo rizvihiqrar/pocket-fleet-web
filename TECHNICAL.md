@@ -1,8 +1,8 @@
-# Hot Wheels Keeper: technical guide
+# Garage Shelf (web): technical guide
 
 [← Back to overview](README.md)
 
-Contents: [Architecture](#architecture) · [Run it on your phone](#run-it-on-your-phone) · [How a scan works](#how-a-scan-works) · [Keeper labels](#keeper-labels) · [Library and CSV](#library-and-csv) · [Offline](#offline) · [Scanner test set](#scanner-test-set) · [Tests](#tests) · [CI](#ci) · [Design rules](#design-rules) · [Limits and decisions](#limits-and-decisions)
+Contents: [Architecture](#architecture) · [Collections](#collections-and-rules) · [Run it on your phone](#run-it-on-your-phone) · [How a scan works](#how-a-scan-works) · [Keeper labels](#keeper-labels) · [Library and CSV](#library-and-csv) · [Offline](#offline) · [Scanner test set](#scanner-test-set) · [Tests](#tests) · [CI](#ci) · [Design rules](#design-rules) · [Limits and decisions](#limits-and-decisions)
 
 ## Architecture
 
@@ -14,6 +14,9 @@ src/
   db.js            IndexedDB: cars store, photos store
   lib/
     library.js     makeCar, duplicates, missingBySeries, summary, shopVerdict   (pure)
+    collections.js rules, manual and automatic membership, suggestions, group, sort, filter (pure)
+    lens.js        pasted Lens title -> colour, make, model, year (pure)
+    backup.js      JSON backup and CSV collection names (pure)
     csv.js         toCsv, fromCsv, mergeImport                                  (pure)
     label.js       QR payload + check, parse, SVG/canvas drawing, label selection
     codes.js       QR / EAN-13 / UPC-A reading with the bundled reader (works on raw pixels)
@@ -75,11 +78,22 @@ A label's text is `hwk:<car-id>.<check>`, where `<check>` is two base-36 charact
 - **Print Labels** builds `#sheet` and calls `window.print()`. A print stylesheet hides the rest of the page. Two layouts: plain paper (45 mm cells with a dashed cut line) and a label sheet (3 across, 66.7 x 25.4 mm cells, no border).
 - In Shop Trip a QR label only helps for cars already logged; a card on the peg falls back to barcode and text.
 
+## Collections and rules
+
+All in `src/lib/collections.js`, browser-free and unit tested. The data format is in [docs/data-format.md](docs/data-format.md); it is shared with the Expo app so backups swap.
+
+- A collection is `manual` (member ids stored) or `auto` (rules, `match` all or any; members computed on every draw, so new cars join by themselves).
+- Rule fields: colour, make, model, model year, release year, line, vehicle type, series, condition, tag. Tests: is, contains (model only), between (years only).
+- Suggestions: three or more cars with the same make, colour or model year offer "Create A Toyota Collection". Dismissed offers are stored and never repeat; an existing single-rule collection hides the offer.
+- Library: group by colour, make, model, model year, series, line, vehicle type, condition or date added (by month), sort by the same fields (blank last, newest first for dates), combined with the filters Owned, Wishlist, Duplicates, Treasure Hunts, Super Treasure Hunts and Missing.
+- **Paste A Lens Answer** (`lens.js`): no Google Lens call exists; the app links to Lens, the person pastes the title, a deterministic parser (built-in makes with aliases, built-in colours, year 1950 to this year, the rest is the model) shows a guess, and only the form is filled. Nothing is saved without Save Car.
+- Fields added beyond the first version are justified in the data format file: make, model, model year, line, vehicle type, condition, date acquired, price, tags, date added.
+
 ## Library and CSV
 
-A car: `id, name, series, year, toyNumber, barcode, colour, treasureHunt (none, th, sth), status (owned, wishlist, none), quantity, notes`. Stored in IndexedDB on the device; photos go in a second store as downscaled JPEGs (900 px).
+A car: `id, name, series, year, toyNumber, barcode, colour, treasureHunt, status, quantity, notes` plus `make, model, modelYear, line, vehicleType, condition, dateAcquired, price, tags, dateAdded` (full table in docs/data-format.md). Collections and dismissed suggestions are in a second store. Stored in IndexedDB on the device; photos go in a second store as downscaled JPEGs (900 px).
 
-CSV columns are exactly those, in that order, quoted per RFC 4180 (commas, quotes and new lines survive). Import merges by id (imported rows win) and skips rows without a name. Photos are not in the CSV.
+CSV columns are the car fields in that order plus `collections` (manual collection names), quoted per RFC 4180 (commas, quotes and new lines survive). Older CSV files with only the first eleven columns still import. Automatic rules are not in the CSV; the **JSON backup** (`garage-shelf-backup`, cars, collections with rules, dismissed suggestions) holds everything. Import merges by id (imported rows win) and skips rows without a name. Photos are not in the CSV.
 
 "Missing from each series" is computed over the cars in the library, so add the cars of a series you are collecting (status Not Owned) to see what is missing.
 
@@ -117,8 +131,8 @@ npm run scanner:test       # about 2 to 3 minutes (OCR)
 
 | Layer | Command | Count |
 | --- | --- | --- |
-| Unit (node:test) | `npm run test:unit` | 38 |
-| Browser (Playwright, Chromium and Firefox) | `npm test` | 22 per browser |
+| Unit (node:test) | `npm run test:unit` | 61 |
+| Browser (Playwright, Chromium and Firefox) | `npm test` | 37 per browser |
 | Scanner set | `npm run scanner:test` | 53 images |
 
 Unit tests cover the library logic (own/want/duplicates, missing by series, shop verdicts), CSV round trips and id stability, the QR round trip (draw a label, decode the image, same id), tamper and unknown labels, the print sheet selection, OCR text parsing and the matcher.
@@ -131,7 +145,7 @@ Browser tests replace the camera by choosing a file (the synthetic images): red,
 node scripts/deliberate-breaks.mjs
 ```
 
-puts nine bugs into the code one at a time (tamper check ignored, id dropped from CSV, owned shown green, print sheet loses a label, unknown label matches a car, duplicates miscounted, missing-by-series miscounted, shared barcode guessed, look-alike repair removed), requires the unit tests to fail each time, and restores the code. Two more were done by hand against the browser tests: the offline cache lookup without `ignoreVary` (offline test fails) and the label check removed (tampered-label browser test fails). All were caught, then put back.
+puts eighteen bugs into the code one at a time (tamper check ignored, id dropped from CSV, owned shown green, print sheet loses a label, unknown label matches a car, duplicates miscounted, missing-by-series miscounted, shared barcode guessed, look-alike repair removed, a year range with no upper bound, "all" rules acting as "any", suggestions at two cars, a dismissed suggestion offered again, blanks sorted first, the Lens parser accepting years before 1950 or forgetting aliases, the CSV dropping the collections column, rules lost from a collection), requires the unit tests to fail each time, and restores the code. Two more were done by hand against the browser tests: the offline cache lookup without `ignoreVary` (offline test fails) and the label check removed (tampered-label browser test fails). All were caught, then put back.
 
 ## CI
 

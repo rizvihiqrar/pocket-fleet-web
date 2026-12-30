@@ -1,12 +1,12 @@
-<p align="center"><a href="docs/assets/banner.svg"><img src="docs/assets/banner.svg" alt="Hot Wheels Keeper: a collection keeper with an offline photo scan" width="100%"></a></p>
+<p align="center"><a href="docs/assets/banner.svg"><img src="docs/assets/banner.svg" alt="Garage Shelf: a diecast collection keeper with an offline photo scan" width="100%"></a></p>
 
-# Hot Wheels Keeper
+# Garage Shelf: A Diecast Collection Keeper
 
-A phone-first keeper for a Hot Wheels collection: what you own, what you want, what you have twice and what is still missing from each series. Take a photo of a card (or scan a QR label you printed yourself) and it tells you at once, in green, red or amber, whether to buy. It runs in the browser, works with no signal, and nothing ever leaves the device.
+Garage Shelf keeps a die-cast collection on your phone: what you own, what you want, what you have twice, what is missing from each series, and your own collections ("Silver Toyotas", "Old Chevys"). It works with Hot Wheels, Matchbox and other 1:64 brands. Photograph a card (or scan a QR label you printed) and it says in green, red or amber whether to buy. It runs in the browser, works with no signal, and nothing leaves the device.
 
 **[Technical guide →](TECHNICAL.md)**
 
-> Personal project, built in the open. Not affiliated with Mattel. Hot Wheels is a trademark of its owner.
+> Personal project, built in the open. This is the web version (`garage-shelf-web`). Not affiliated with Mattel. Hot Wheels and Matchbox are trademarks of their owners.
 
 <p align="center"><a href="docs/assets/shop-trip-red.png"><img src="docs/assets/shop-trip-red.png" alt="Shop Trip result: a red Already Owned banner for a scanned car, with the car name and a warning not to buy a duplicate" width="320"></a></p>
 
@@ -23,13 +23,16 @@ Open the address it prints on your phone (same Wi-Fi). See the phone steps in [T
 
 ## Quick start
 
-1. Open **Library** and press **Load Sample Entries** to try it, or **Add Car** to start your own.
+1. Open **Library** and press **Load Sample Entries** to try it, or **Add Car** (only the name is needed; the rest sits under **More Details**).
 2. Open **Shop Trip**, press **Check A Card** and take a photo of a card.
 3. Green means not owned, red means already owned, amber means on your wishlist. If it is unsure it says **Not Sure** and asks you.
 
 ## At a glance
 
-- **Library:** own, want (wishlist), duplicates, treasure hunt (TH) and super treasure hunt (STH) flags, a photo for every car.
+- **Library:** own, want (wishlist), duplicates, treasure hunt (TH) and super treasure hunt (STH) flags, a photo for every car, and the details you say out loud: colour, make, model, model year ("silver 1989 Toyota Corolla").
+- **Collections:** make your own (tick cars in), or make automatic ones from rules (make is Toyota, year between 1980 and 1989...) that fill themselves. Suggestions appear after three cars share a make, colour or year.
+- **Group and sort:** by colour, make, model, year, series, line, vehicle type, condition or date added, on top of the Owned, Wishlist, Duplicates, TH, STH and Missing filters.
+- **Paste A Lens Answer:** there is no Google Lens connection (it has no public API). Open Lens, paste the title it gives, and the app suggests the fields for you to confirm.
 - **Series:** what you own and what is still missing from each series.
 - **Shop Trip:** point at a card on the peg, get green, red or amber with words and an icon.
 - **Keeper labels:** print a QR label for any car, so loose cars (which have no barcode) can be scanned too.
@@ -41,9 +44,22 @@ Open the address it prints on your phone (same Wi-Fi). See the phone steps in [T
 - **Accessible:** light and dark, keyboard friendly, 44 pixel targets, reduced motion respected, axe clean.
 - **Tested:** unit tests, browser tests on Chromium and Firefox, and a scanner test set with a 90 percent bar.
 
+## Collections
+
+<p align="center"><a href="docs/assets/collections.png"><img src="docs/assets/collections.png" alt="The Collections screen with two suggestions, Create A Black Collection and Create A Red Collection" width="260"></a></p>
+
+*Collections, with suggestions after three cars share a colour or make.*
+
+1. Open **Collections** and press **New Collection**.
+2. **Manual:** name it, save, then tick cars in from its page, from a car page, or from the library with **Select Cars**.
+3. **Automatic:** choose rules (field, test, value) and whether all or any must match. Matching cars, including ones you add later, appear on their own.
+4. A car can be in many collections. Deleting a collection never deletes cars.
+
+Backups: **Data** has a complete JSON backup (cars, collections, rules) and a CSV (cars plus manual collection names). The format is in [docs/data-format.md](docs/data-format.md).
+
 ## Print Labels
 
-Many loose cars have no barcode, and the barcode on a carded car is the package's, not the car's. So once a car is in the library the app makes its own code: a QR code holding the car's library id.
+Many loose cars have no barcode, and the barcode on a carded car is the package's, not the car's. So once a car is in the library Garage Shelf makes its own code: a QR code holding the car's library id.
 
 Print, cut and stick a label on the car's blister card or storage box. Scan it later and the app opens that exact car and shows if you own it.
 
@@ -99,7 +115,8 @@ Real photos stay on your computer unless you commit them: add `tests/scanner-set
 
 ## Links
 
-- [Technical guide](TECHNICAL.md): how it works, structure, tests, CI.
+- [Technical guide](TECHNICAL.md)
+- [Data format](docs/data-format.md): how it works, structure, tests, CI.
 - [CI workflow](.github/workflows/ci.yml)
 
 *Not affiliated with Mattel.*
