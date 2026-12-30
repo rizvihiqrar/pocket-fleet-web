@@ -1,0 +1,150 @@
+# Hot Wheels Keeper: technical guide
+
+[← Back to overview](README.md)
+
+Contents: [Architecture](#architecture) · [Run it on your phone](#run-it-on-your-phone) · [How a scan works](#how-a-scan-works) · [Keeper labels](#keeper-labels) · [Library and CSV](#library-and-csv) · [Offline](#offline) · [Scanner test set](#scanner-test-set) · [Tests](#tests) · [CI](#ci) · [Design rules](#design-rules) · [Limits and decisions](#limits-and-decisions)
+
+## Architecture
+
+Plain JavaScript modules built with Vite. No framework. Everything runs in the browser; there is no server.
+
+```
+src/
+  main.js          screens, router, scan screen (the only file that touches the page)
+  db.js            IndexedDB: cars store, photos store
+  lib/
+    library.js     makeCar, duplicates, missingBySeries, summary, shopVerdict   (pure)
+    csv.js         toCsv, fromCsv, mergeImport                                  (pure)
+    label.js       QR payload + check, parse, SVG/canvas drawing, label selection
+    codes.js       QR / EAN-13 / UPC-A reading with the bundled reader (works on raw pixels)
+    prepare.js     contrast stretch for the text reader
+    ocr.js         tesseract.js worker set-up (local paths)
+    ocr-parse.js   toy numbers, barcodes and words out of OCR text
+    matcher.js     what the scan found -> one answer, or Not Sure
+    recognise.js   the whole scan; takes its engines as arguments
+data/starter-catalogue.json   about 20 sample entries
+tests/unit, tests/e2e, tests/scanner-set
+scripts/           OCR asset copy, wording check, deliberate-breaks runner
+```
+
+Everything in `src/lib` is browser-free and takes plain pixels (`{ data, width, height }`), so the same code runs in the app and in the Node test harness.
+
+Dependencies: `tesseract.js` (Apache-2.0) for text, `@zxing/library` (Apache-2.0) as the bundled barcode and QR reader, `qrcode-generator` (MIT) to draw QR codes, `@fontsource/roboto` (OFL) for the font. Dev only: Vite, Playwright, axe, ESLint, `@napi-rs/canvas` (draws the synthetic images).
+
+## Run it on your phone
+
+```bash
+npm install
+npm run dev         # prints a Network address like http://192.168.1.20:4377/
+```
+
+Open that address on your phone while on the same Wi-Fi. The camera button needs a secure page: browsers allow the camera on `localhost` and on `https`, but not on a plain `http://192.168...` address. On the phone, **Take Or Choose Photo** still works over plain http because it opens the phone's camera app through a file chooser. For the live camera and for installing the app to the home screen, serve it over https (any static host, for example GitHub Pages, once the repository exists).
+
+```bash
+npm run build       # copies the OCR files, then builds to dist/
+npm run preview     # serves dist/ on port 4377
+```
+
+`dist/` is plain static files with relative paths, so it works from any folder.
+
+## How a scan works
+
+`recognise(image, cars, engines)` in `src/lib/recognise.js`:
+
+1. **Codes first.** Read QR and EAN/UPC codes. In a browser with `BarcodeDetector` (`qr_code`, `ean_13`, `upc_a`) it is used; otherwise, or if it finds nothing, the bundled ZXing reader runs. The bundled reader also tries tilts (plus and minus 8 and 16 degrees, and sideways), a contrast-stretched copy and a half-size copy, so poor light and grain do less harm.
+2. **Keeper label.** A code starting `hwk:` is checked against its short check characters. Good and in the library: exact match, done (OCR is skipped). Bad check, or a good label for an id this library does not hold: **Not Sure**, never a different car.
+3. **Package barcode.** Matched against the library. A carded car's barcode belongs to the package and can be shared by several cars, so one match is accepted, several are narrowed by the toy number, and still several is **Not Sure** with the candidates listed.
+4. **Text.** On-device OCR (tesseract.js, English, files from `public/ocr`) in two reading modes (sparse text for tilted words, block for small level print). The text is parsed for toy numbers (look-alike characters repaired by position: O and 0, I and 1, S and 5, B and 8, and a doubled digit removed), then:
+   - toy number exactly matches one car: match;
+   - toy number one or two characters off and the name agrees: match, medium confidence;
+   - name and series both read, one car: match, medium confidence;
+   - a clear partial name (at least half the name words, one of five letters or more) and only one car fits: match, medium confidence;
+   - anything weaker: **Not Sure**, with suggestions and a manual search.
+5. **Confirm.** The screen always shows what it found, how (label, barcode, toy number...), the confidence, and "Not This Car". Medium confidence adds "Please check it is the right car".
+
+Nothing is sent anywhere: no network calls are made at scan time (the offline test proves it).
+
+Shop-trip verdicts (`shopVerdict`): owned is red with a cross and "Already Owned", on the wishlist is amber with a star, not owned is green with a tick, unsure has a question mark. The words carry the meaning; colour is a second signal.
+
+## Keeper labels
+
+A label's text is `hwk:<car-id>.<check>`, where `<check>` is two base-36 characters from a hash of the id. The check is not security, it only means a damaged or hand-edited code is rejected.
+
+- The QR is drawn on device with `qrcode-generator` (error correction M, quiet zone 4 modules), as SVG for the page and print sheet and on a canvas for the PNG download.
+- The id is a column in the CSV, so an export and import keeps every label valid.
+- **Print Labels** builds `#sheet` and calls `window.print()`. A print stylesheet hides the rest of the page. Two layouts: plain paper (45 mm cells with a dashed cut line) and a label sheet (3 across, 66.7 x 25.4 mm cells, no border).
+- In Shop Trip a QR label only helps for cars already logged; a card on the peg falls back to barcode and text.
+
+## Library and CSV
+
+A car: `id, name, series, year, toyNumber, barcode, colour, treasureHunt (none, th, sth), status (owned, wishlist, none), quantity, notes`. Stored in IndexedDB on the device; photos go in a second store as downscaled JPEGs (900 px).
+
+CSV columns are exactly those, in that order, quoted per RFC 4180 (commas, quotes and new lines survive). Import merges by id (imported rows win) and skips rows without a name. Photos are not in the CSV.
+
+"Missing from each series" is computed over the cars in the library, so add the cars of a series you are collecting (status Not Owned) to see what is missing.
+
+## Offline
+
+`public/sw.js` is registered in production builds. On install it stores the page, the built files (it follows the chunks and fonts they name) and the OCR files (about 15 MB: worker, three engine builds, English data). After the first visit the app, including the text scan, works with no signal.
+
+One real bug was found by the offline test: built module scripts are requested with an `Origin` header and the server replies `Vary: Origin`, so a plain cache lookup missed and the text reader failed offline. The cache lookup now uses `ignoreVary`.
+
+## Scanner test set
+
+`tests/scanner-set/`
+
+| File | What |
+| --- | --- |
+| `generate.mjs` | Draws the synthetic images (seeded, same output every run) |
+| `images/` | 53 synthetic JPEGs: 40 cards (20 cars, two variants each), 6 QR labels, 2 bad labels, 3 cards for cars not in the library, 2 unreadable |
+| `answers.json` | File, expected toy number or `not sure`, note |
+| `engines-node.mjs` | Node image loading and OCR paths; the recognition code itself is the app's |
+| `run.mjs` | Runs every image, prints a table, requires at least 90 percent per set |
+| `real/` | Your own photos (not in the repository by default): `real/answers.json`, `real/images/`, optional `real/catalogue.json` |
+
+Variants: clean, rotate (up to 15 degrees), blur (box blur), glare (radial white wash), low light (darken plus grain), angle with noise. Every image says SYNTHETIC on it and in its note.
+
+Scoring: `not sure` expected and given is right; `not sure` given when a toy number was expected is a miss; a wrong toy number is a miss. In the last run every one of the 53 was right (53 of 53, 100 percent) and 7 of 7 `not sure` cases were right, and no image got a wrong car.
+
+How much that means: the images come from the same project as the code and the matching rules (name, series, partial name) were adjusted while looking at this set, so it is a regression test and a smoke test, not a measurement of real-world accuracy. Real-photo accuracy has not been measured. Add real photos (see the README) and read that table instead.
+
+```bash
+npm run scanner:generate   # only if you change generate.mjs
+npm run scanner:test       # about 2 to 3 minutes (OCR)
+```
+
+## Tests
+
+| Layer | Command | Count |
+| --- | --- | --- |
+| Unit (node:test) | `npm run test:unit` | 38 |
+| Browser (Playwright, Chromium and Firefox) | `npm test` | 22 per browser |
+| Scanner set | `npm run scanner:test` | 53 images |
+
+Unit tests cover the library logic (own/want/duplicates, missing by series, shop verdicts), CSV round trips and id stability, the QR round trip (draw a label, decode the image, same id), tamper and unknown labels, the print sheet selection, OCR text parsing and the matcher.
+
+Browser tests replace the camera by choosing a file (the synthetic images): red, green and amber verdicts with their words, a text-only read, Not Sure for a car not in the library, tampered and unknown labels, Mark As Owned, Not This Car, add-as-new prefill, library filters and search, CSV export and import through real downloads, per-car PNG download, print sheet counts, the theme toggle, keyboard reach, 44 pixel targets, axe (WCAG 2 A and AA) on every screen in light and dark with reduced motion, and the offline test.
+
+`npm run scanner:test` and `scripts/deliberate-breaks.mjs`:
+
+```bash
+node scripts/deliberate-breaks.mjs
+```
+
+puts nine bugs into the code one at a time (tamper check ignored, id dropped from CSV, owned shown green, print sheet loses a label, unknown label matches a car, duplicates miscounted, missing-by-series miscounted, shared barcode guessed, look-alike repair removed), requires the unit tests to fail each time, and restores the code. Two more were done by hand against the browser tests: the offline cache lookup without `ignoreVary` (offline test fails) and the label check removed (tampered-label browser test fails). All were caught, then put back.
+
+## CI
+
+`.github/workflows/ci.yml` (ready for when the repository exists): lint, wording check, unit tests and the scanner set; browser tests on Chromium and Firefox in a matrix; and on pull requests a burn-in that repeats every browser test three times with `failOnFlakyTests` on. Playwright is configured with no retries.
+
+## Design rules
+
+Roboto (bundled). Title Case headings and buttons. Primary button first, Cancel second. Coral accent (`#d97757` in dark, `#A94D2B` in light), dark canvas `#0e1013`, cards `#15181d`, hairlines `#232832`. Light and dark follow the system and can be switched (remembered). Targets at least 44 px. Never colour alone: every status has an icon and words. Reduced motion respected. Canadian spelling. Visible text avoids words that read as fake; `npm run check:wording` enforces it.
+
+## Limits and decisions
+
+- Scanning approach (decided with the owner): photo plus card text and barcode, all on device. No Google Lens or any outside service, since none offers a public API a web app can call.
+- The starter catalogue is real model names with sample numbers; none of it is scraped or copied from a database.
+- The live camera needs https (or localhost); the file chooser works anywhere.
+- OCR quality on shiny, curved real cards is unmeasured. The app is built to say Not Sure rather than guess.
+- No price or rarity lookup (idea A592 is separate and not built here).

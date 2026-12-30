@@ -1,0 +1,323 @@
+{
+  "note": "SYNTHETIC images drawn by generate.mjs. expected is the toy number the image should give, or \"not sure\".",
+  "items": [
+    {
+      "file": "images/card-01-clean.jpg",
+      "expected": "HCT05",
+      "kind": "synthetic",
+      "note": "card, clean"
+    },
+    {
+      "file": "images/card-01-glare.jpg",
+      "expected": "HCT05",
+      "kind": "synthetic",
+      "note": "card, glare"
+    },
+    {
+      "file": "images/card-02-rotate.jpg",
+      "expected": "HCT12",
+      "kind": "synthetic",
+      "note": "card, rotate"
+    },
+    {
+      "file": "images/card-02-lowlight.jpg",
+      "expected": "HCT12",
+      "kind": "synthetic",
+      "note": "card, lowlight"
+    },
+    {
+      "file": "images/card-03-blur.jpg",
+      "expected": "HCT27",
+      "kind": "synthetic",
+      "note": "card, blur"
+    },
+    {
+      "file": "images/card-03-angle-noise.jpg",
+      "expected": "HCT27",
+      "kind": "synthetic",
+      "note": "card, angle-noise"
+    },
+    {
+      "file": "images/card-04-glare.jpg",
+      "expected": "HCT34",
+      "kind": "synthetic",
+      "note": "card, glare"
+    },
+    {
+      "file": "images/card-04-clean.jpg",
+      "expected": "HCT34",
+      "kind": "synthetic",
+      "note": "card, clean"
+    },
+    {
+      "file": "images/card-05-lowlight.jpg",
+      "expected": "HCT46",
+      "kind": "synthetic",
+      "note": "card, lowlight"
+    },
+    {
+      "file": "images/card-05-rotate.jpg",
+      "expected": "HCT46",
+      "kind": "synthetic",
+      "note": "card, rotate"
+    },
+    {
+      "file": "images/card-06-angle-noise.jpg",
+      "expected": "HDC08",
+      "kind": "synthetic",
+      "note": "card, angle-noise"
+    },
+    {
+      "file": "images/card-06-blur.jpg",
+      "expected": "HDC08",
+      "kind": "synthetic",
+      "note": "card, blur"
+    },
+    {
+      "file": "images/card-07-clean.jpg",
+      "expected": "HDC15",
+      "kind": "synthetic",
+      "note": "card, clean"
+    },
+    {
+      "file": "images/card-07-glare.jpg",
+      "expected": "HDC15",
+      "kind": "synthetic",
+      "note": "card, glare"
+    },
+    {
+      "file": "images/card-08-rotate.jpg",
+      "expected": "HDC23",
+      "kind": "synthetic",
+      "note": "card, rotate"
+    },
+    {
+      "file": "images/card-08-lowlight.jpg",
+      "expected": "HDC23",
+      "kind": "synthetic",
+      "note": "card, lowlight"
+    },
+    {
+      "file": "images/card-09-blur.jpg",
+      "expected": "HDC31",
+      "kind": "synthetic",
+      "note": "card, blur"
+    },
+    {
+      "file": "images/card-09-angle-noise.jpg",
+      "expected": "HDC31",
+      "kind": "synthetic",
+      "note": "card, angle-noise"
+    },
+    {
+      "file": "images/card-10-glare.jpg",
+      "expected": "HDC42",
+      "kind": "synthetic",
+      "note": "card, glare"
+    },
+    {
+      "file": "images/card-10-clean.jpg",
+      "expected": "HDC42",
+      "kind": "synthetic",
+      "note": "card, clean"
+    },
+    {
+      "file": "images/card-11-lowlight.jpg",
+      "expected": "HKG19",
+      "kind": "synthetic",
+      "note": "card, lowlight"
+    },
+    {
+      "file": "images/card-11-rotate.jpg",
+      "expected": "HKG19",
+      "kind": "synthetic",
+      "note": "card, rotate"
+    },
+    {
+      "file": "images/card-12-angle-noise.jpg",
+      "expected": "HKG26",
+      "kind": "synthetic",
+      "note": "card, angle-noise"
+    },
+    {
+      "file": "images/card-12-blur.jpg",
+      "expected": "HKG26",
+      "kind": "synthetic",
+      "note": "card, blur"
+    },
+    {
+      "file": "images/card-13-clean.jpg",
+      "expected": "HKG33",
+      "kind": "synthetic",
+      "note": "card, clean"
+    },
+    {
+      "file": "images/card-13-glare.jpg",
+      "expected": "HKG33",
+      "kind": "synthetic",
+      "note": "card, glare"
+    },
+    {
+      "file": "images/card-14-rotate.jpg",
+      "expected": "HKG47",
+      "kind": "synthetic",
+      "note": "card, rotate"
+    },
+    {
+      "file": "images/card-14-lowlight.jpg",
+      "expected": "HKG47",
+      "kind": "synthetic",
+      "note": "card, lowlight"
+    },
+    {
+      "file": "images/card-15-blur.jpg",
+      "expected": "HKG58",
+      "kind": "synthetic",
+      "note": "card, blur"
+    },
+    {
+      "file": "images/card-15-angle-noise.jpg",
+      "expected": "HKG58",
+      "kind": "synthetic",
+      "note": "card, angle-noise"
+    },
+    {
+      "file": "images/card-16-glare.jpg",
+      "expected": "JBR14",
+      "kind": "synthetic",
+      "note": "card, glare"
+    },
+    {
+      "file": "images/card-16-clean.jpg",
+      "expected": "JBR14",
+      "kind": "synthetic",
+      "note": "card, clean"
+    },
+    {
+      "file": "images/card-17-lowlight.jpg",
+      "expected": "JBR22",
+      "kind": "synthetic",
+      "note": "card, lowlight"
+    },
+    {
+      "file": "images/card-17-rotate.jpg",
+      "expected": "JBR22",
+      "kind": "synthetic",
+      "note": "card, rotate"
+    },
+    {
+      "file": "images/card-18-angle-noise.jpg",
+      "expected": "JBR36",
+      "kind": "synthetic",
+      "note": "card, angle-noise"
+    },
+    {
+      "file": "images/card-18-blur.jpg",
+      "expected": "JBR36",
+      "kind": "synthetic",
+      "note": "card, blur"
+    },
+    {
+      "file": "images/card-19-clean.jpg",
+      "expected": "JBR41",
+      "kind": "synthetic",
+      "note": "card, clean"
+    },
+    {
+      "file": "images/card-19-glare.jpg",
+      "expected": "JBR41",
+      "kind": "synthetic",
+      "note": "card, glare"
+    },
+    {
+      "file": "images/card-20-rotate.jpg",
+      "expected": "JBR59",
+      "kind": "synthetic",
+      "note": "card, rotate"
+    },
+    {
+      "file": "images/card-20-lowlight.jpg",
+      "expected": "JBR59",
+      "kind": "synthetic",
+      "note": "card, lowlight"
+    },
+    {
+      "file": "images/label-03.jpg",
+      "expected": "HCT27",
+      "kind": "synthetic",
+      "note": "QR label"
+    },
+    {
+      "file": "images/label-06.jpg",
+      "expected": "HDC08",
+      "kind": "synthetic",
+      "note": "QR label"
+    },
+    {
+      "file": "images/label-10.jpg",
+      "expected": "HDC42",
+      "kind": "synthetic",
+      "note": "QR label"
+    },
+    {
+      "file": "images/label-14.jpg",
+      "expected": "HKG47",
+      "kind": "synthetic",
+      "note": "QR label"
+    },
+    {
+      "file": "images/label-17.jpg",
+      "expected": "JBR22",
+      "kind": "synthetic",
+      "note": "QR label"
+    },
+    {
+      "file": "images/label-20.jpg",
+      "expected": "JBR59",
+      "kind": "synthetic",
+      "note": "QR label"
+    },
+    {
+      "file": "images/label-tampered.jpg",
+      "expected": "not sure",
+      "kind": "synthetic",
+      "note": "QR label with an altered id (check fails)"
+    },
+    {
+      "file": "images/label-unknown.jpg",
+      "expected": "not sure",
+      "kind": "synthetic",
+      "note": "valid QR label for a car that is not in this library"
+    },
+    {
+      "file": "images/card-unlisted-1.jpg",
+      "expected": "not sure",
+      "kind": "synthetic",
+      "note": "card for a car that is not in the library"
+    },
+    {
+      "file": "images/card-unlisted-2.jpg",
+      "expected": "not sure",
+      "kind": "synthetic",
+      "note": "card for a car that is not in the library"
+    },
+    {
+      "file": "images/card-unlisted-3.jpg",
+      "expected": "not sure",
+      "kind": "synthetic",
+      "note": "card for a car that is not in the library"
+    },
+    {
+      "file": "images/card-unreadable-1.jpg",
+      "expected": "not sure",
+      "kind": "synthetic",
+      "note": "heavy blur in the dark (not readable)"
+    },
+    {
+      "file": "images/card-unreadable-2.jpg",
+      "expected": "not sure",
+      "kind": "synthetic",
+      "note": "heavy blur with strong glare (not readable)"
+    }
+  ]
+}

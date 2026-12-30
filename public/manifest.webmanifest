@@ -1,0 +1,11 @@
+{
+  "name": "Hot Wheels Keeper",
+  "short_name": "HW Keeper",
+  "description": "Collection and wishlist keeper with an offline photo scan.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1013",
+  "theme_color": "#0e1013",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

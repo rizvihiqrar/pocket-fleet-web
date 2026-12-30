@@ -1,0 +1,105 @@
+<p align="center"><a href="docs/assets/banner.svg"><img src="docs/assets/banner.svg" alt="Hot Wheels Keeper: a collection keeper with an offline photo scan" width="100%"></a></p>
+
+# Hot Wheels Keeper
+
+A phone-first keeper for a Hot Wheels collection: what you own, what you want, what you have twice and what is still missing from each series. Take a photo of a card (or scan a QR label you printed yourself) and it tells you at once, in green, red or amber, whether to buy. It runs in the browser, works with no signal, and nothing ever leaves the device.
+
+**[Technical guide →](TECHNICAL.md)**
+
+> Personal project, built in the open. Not affiliated with Mattel. Hot Wheels is a trademark of its owner.
+
+<p align="center"><a href="docs/assets/shop-trip-red.png"><img src="docs/assets/shop-trip-red.png" alt="Shop Trip result: a red Already Owned banner for a scanned car, with the car name and a warning not to buy a duplicate" width="320"></a></p>
+
+*Shop Trip on a phone: red for a car you already own. The words and the icon say the same thing, so colour is never the only signal.*
+
+## Install
+
+```bash
+npm install
+npm run dev
+```
+
+Open the address it prints on your phone (same Wi-Fi). See the phone steps in [TECHNICAL.md](TECHNICAL.md#run-it-on-your-phone).
+
+## Quick start
+
+1. Open **Library** and press **Load Sample Entries** to try it, or **Add Car** to start your own.
+2. Open **Shop Trip**, press **Check A Card** and take a photo of a card.
+3. Green means not owned, red means already owned, amber means on your wishlist. If it is unsure it says **Not Sure** and asks you.
+
+## At a glance
+
+- **Library:** own, want (wishlist), duplicates, treasure hunt (TH) and super treasure hunt (STH) flags, a photo for every car.
+- **Series:** what you own and what is still missing from each series.
+- **Shop Trip:** point at a card on the peg, get green, red or amber with words and an icon.
+- **Keeper labels:** print a QR label for any car, so loose cars (which have no barcode) can be scanned too.
+- **Three ways to recognise a car:** the QR label first, then the package barcode, then the toy number, name and series printed on the card.
+- **Never guesses silently:** a weak read says **Not Sure** and offers suggestions and a manual search. You always confirm.
+- **Works offline:** installable web app; the text reader and barcode reader are bundled, no CDN.
+- **Private:** no accounts, no uploads, no Google Lens or any outside service.
+- **CSV in and out:** keep your library as a file; car ids are in the file, so printed labels still match after a restore.
+- **Accessible:** light and dark, keyboard friendly, 44 pixel targets, reduced motion respected, axe clean.
+- **Tested:** unit tests, browser tests on Chromium and Firefox, and a scanner test set with a 90 percent bar.
+
+## Print Labels
+
+Many loose cars have no barcode, and the barcode on a carded car is the package's, not the car's. So once a car is in the library the app makes its own code: a QR code holding the car's library id.
+
+Print, cut and stick a label on the car's blister card or storage box. Scan it later and the app opens that exact car and shows if you own it.
+
+1. Open **Labels**.
+2. Choose all cars, one series or one car, and plain paper or a label sheet (3 across, 66.7 x 25.4 mm).
+3. Press **Print Labels**. On a car's own page you can also **Download PNG** for one label.
+
+A label holds the id plus a short check, so a damaged or altered code says **Not Sure** instead of matching the wrong car.
+
+## How Accurate Is The Scan?
+
+| Set | Images | Right | What it means |
+| --- | --- | --- | --- |
+| Synthetic (in this repo) | 53 | 53 (100 percent), 7 of 7 "not sure" cases right | Rendered cards and labels with blur, rotation, glare, low light and noise. Proves the code runs end to end. **Not a prediction for real photos.** |
+| Your real photos | 0 so far | not measured | Add yours below; the same code runs over them and the bar is 90 percent. |
+
+Be careful with the 100 percent: the synthetic images were drawn by the same project, and the matching rules were adjusted while looking at this set. Real cards (curved plastic, shiny foil, odd fonts, busy artwork) will do worse. Until real photos are added, the real-photo accuracy is simply unknown.
+
+## How To Add Your Real Photos
+
+You photograph about 30 of your own cars and cards (poor light, an angle, glare). The harness runs the app's recognition code over them and prints a table.
+
+1. Make the folder `tests/scanner-set/real/images/`.
+2. Put your photos there. Name them so you can tell what they are, like `twin-mill-glare.jpg`, `rip-rod-angle.jpg`, `loose-car-label.jpg`.
+3. Create `tests/scanner-set/real/answers.json`:
+
+   ```json
+   {
+     "items": [
+       { "file": "images/twin-mill-glare.jpg", "expected": "HCT05", "kind": "real", "note": "card, glare" },
+       { "file": "images/unknown-car.jpg", "expected": "not sure", "kind": "real", "note": "not in my library" }
+     ]
+   }
+   ```
+
+   `expected` is the toy number printed on the card, exactly as in your library, or `not sure` when the photo is too poor or the car is not in your library.
+4. Optional: put your own cars in `tests/scanner-set/real/catalogue.json` (same shape as `data/starter-catalogue.json`, from your CSV export). Without it the starter sample entries are used, which will not contain your cars. Do this, or your real photos will all be misses.
+5. Run it:
+
+   ```bash
+   npm run scanner:test
+   ```
+
+6. Read the table. A `MISS` means the app was wrong or said not sure when it should not have. Scoring: `not sure` is right when the answer is `not sure` and a miss otherwise. The run fails below 90 percent.
+
+Real photos stay on your computer unless you commit them: add `tests/scanner-set/real/` to `.gitignore` if you do not want them in the repository.
+
+## Honest Limits
+
+- The 20 starter entries are real model names with **sample** toy numbers, series, years and barcodes. They are not checked against real cards. Add your own cars with what is printed on yours.
+- OCR on a curved, shiny card is the weakest link. When the text is poor the app says **Not Sure**.
+- It does not look anything up online and has no prices. Everything is what you put in.
+
+## Links
+
+- [Technical guide](TECHNICAL.md): how it works, structure, tests, CI.
+- [CI workflow](.github/workflows/ci.yml)
+
+*Not affiliated with Mattel.*
