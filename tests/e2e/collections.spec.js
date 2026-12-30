@@ -92,6 +92,8 @@ test.describe('collections', () => {
     await open(page, '#/collections');
     await expect(page.getByRole('button', { name: 'Create A Chevrolet Collection' })).toBeVisible();
     await page.getByRole('button', { name: 'Create A Chevrolet Collection' }).locator('xpath=following-sibling::button').click();
+    // The card goes away only after the app has saved the dismissal; reloading earlier would cancel the save.
+    await expect(page.getByRole('button', { name: 'Create A Chevrolet Collection' })).toHaveCount(0);
     await page.reload();
     await page.waitForFunction(() => window.__hwkReady === true);
     await expect(page.getByRole('button', { name: 'Create A Chevrolet Collection' })).toHaveCount(0);
