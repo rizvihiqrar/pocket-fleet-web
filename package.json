@@ -16,7 +16,8 @@
     "test:unit": "node --test \"tests/unit/*.test.js\"",
     "scanner:generate": "node tests/scanner-set/generate.mjs",
     "scanner:test": "node tests/scanner-set/run.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:subpath": "playwright test -c playwright.subpath.config.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

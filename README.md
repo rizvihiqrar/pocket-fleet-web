@@ -4,13 +4,24 @@
 
 Pocket Fleet keeps a die-cast collection on your phone: what you own, what you want, what you have twice, what is missing from each series, and your own collections ("Silver Toyotas", "Old Chevys"). It works with Hot Wheels, Matchbox and other 1:64 brands. Photograph a card (or scan a QR label you printed) and it says in green, red or amber whether to buy. It runs in the browser, works with no signal, and nothing leaves the device.
 
-**[Technical guide →](TECHNICAL.md)**
+**[Technical guide →](TECHNICAL.md)**  ·  **[Live demo →](https://rizvihiqrar.github.io/pocket-fleet-web/)**
 
 > Personal project, built in the open. This is the web version (`pocket-fleet-web`). Not affiliated with Mattel. Hot Wheels and Matchbox are trademarks of their owners.
 
 <p align="center"><a href="docs/assets/shop-trip-red.png"><img src="docs/assets/shop-trip-red.png" alt="Shop Trip result: a red Already Owned banner for a scanned car, with the car name and a warning not to buy a duplicate" width="320"></a></p>
 
 *Shop Trip on a phone: red for a car you already own. The words and the icon say the same thing, so colour is never the only signal.*
+
+## Put It On Your iPhone Home Screen
+
+1. Open [https://rizvihiqrar.github.io/pocket-fleet-web/](https://rizvihiqrar.github.io/pocket-fleet-web/) in **Safari** on the iPhone (it must be Safari for this).
+2. Wait for the page to finish loading once, with signal, so the app can store itself for offline use.
+3. Tap the **Share** button, then **Add to Home Screen**, then **Add**.
+4. Open it from the new icon. It now works with no signal, and the live camera works because the page is on https.
+
+On Android, open the same address in Chrome, then use the menu and **Install app**. Everything you add is stored only on that phone.
+
+Sibling project: the same app built with Expo (React Native) is at [rizvihiqrar/pocket-fleet](https://github.com/rizvihiqrar/pocket-fleet); both use the same backup format.
 
 ## Install
 
@@ -112,6 +123,10 @@ Real photos stay on your computer unless you commit them: add `tests/scanner-set
 - The 20 starter entries are real model names with **sample** toy numbers, series, years and barcodes. They are not checked against real cards. Add your own cars with what is printed on yours.
 - OCR on a curved, shiny card is the weakest link. When the text is poor the app says **Not Sure**.
 - It does not look anything up online and has no prices. Everything is what you put in.
+
+## Turn On Pages (owner only)
+
+The deploy job only runs once GitHub Pages is on: **Settings, Pages, Source = GitHub Actions**. Until then it says so in a notice and skips, and CI stays green. Nothing else is needed; the next push to `main` deploys.
 
 ## Links
 

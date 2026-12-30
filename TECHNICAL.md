@@ -131,8 +131,9 @@ npm run scanner:test       # about 2 to 3 minutes (OCR)
 
 | Layer | Command | Count |
 | --- | --- | --- |
-| Unit (node:test) | `npm run test:unit` | 61 |
+| Unit (node:test) | `npm run test:unit` | 66 |
 | Browser (Playwright, Chromium and Firefox) | `npm test` | 37 per browser |
+| Sub-path (served at /pocket-fleet-web/) | `npm run test:subpath` | 1 per browser |
 | Scanner set | `npm run scanner:test` | 53 images |
 
 Unit tests cover the library logic (own/want/duplicates, missing by series, shop verdicts), CSV round trips and id stability, the QR round trip (draw a label, decode the image, same id), tamper and unknown labels, the print sheet selection, OCR text parsing and the matcher.
@@ -146,6 +147,15 @@ node scripts/deliberate-breaks.mjs
 ```
 
 puts eighteen bugs into the code one at a time (tamper check ignored, id dropped from CSV, owned shown green, print sheet loses a label, unknown label matches a car, duplicates miscounted, missing-by-series miscounted, shared barcode guessed, look-alike repair removed, a year range with no upper bound, "all" rules acting as "any", suggestions at two cars, a dismissed suggestion offered again, blanks sorted first, the Lens parser accepting years before 1950 or forgetting aliases, the CSV dropping the collections column, rules lost from a collection), requires the unit tests to fail each time, and restores the code. Two more were done by hand against the browser tests: the offline cache lookup without `ignoreVary` (offline test fails) and the label check removed (tampered-label browser test fails). All were caught, then put back.
+
+## Deploy to GitHub Pages
+
+The CI workflow ends with two jobs that run only on a push to `main`, after the lint/unit/scanner-set job and both browser jobs pass:
+
+- **`pages-gate`** (permissions: `contents: read`, `pages: read`) runs `scripts/pages-gate.mjs`, which asks the Pages API whether Pages is on with Source = GitHub Actions. 404 (not enabled) or a branch source: it prints a notice ("Pages is not enabled: owner must set Settings > Pages > Source to GitHub Actions") and writes `enabled=false`, so the deploy is skipped and CI stays green. Any other answer fails the job, so a real problem is never hidden. Only the repository owner can enable Pages; the workflow never changes settings.
+- **`deploy`** (the only job with `pages: write` and `id-token: write`) builds, uploads `dist` with `upload-pages-artifact` and publishes with `deploy-pages`.
+
+The build uses Vite `base: './'`, so the same files work at the site address `https://rizvihiqrar.github.io/pocket-fleet-web/`. The service worker registers as `./sw.js` (scope is the sub-path), the manifest uses `start_url` and `scope` of `./`, and the OCR files are found relative to the page. `tests/subpath` (`npm run test:subpath`) serves `dist` at `/pocket-fleet-web/` with `scripts/serve-subpath.mjs` and checks the service worker scope, manifest URLs, that nothing returns an error, and the offline text scan, on both browsers (run in CI in the browser jobs).
 
 ## CI
 
