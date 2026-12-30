@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, loadSamples, setStatus, expectNoAxeViolations } from './helpers.js';
+import { open, loadSamples, setStatus, expectNoAxeViolations, deleteOnPage } from './helpers.js';
 import { readFile } from 'node:fs/promises';
 
 test.describe('library', () => {
@@ -27,8 +27,7 @@ test.describe('library', () => {
     await expect(row).toContainText('Owned');
     await expect(row).toContainText('Super Treasure Hunt');
     await row.getByRole('link').click();
-    page.once('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: 'Delete Car' }).click();
+    await deleteOnPage(page, 'Car');
     await expect(page.getByText('Your library is empty.')).toBeVisible();
   });
 
@@ -64,8 +63,7 @@ test.describe('library', () => {
     expect(text).toContain('sample-03,Deora II');
     // Delete one car, then restore it from the file.
     await open(page, '#/car/sample-03');
-    page.once('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: 'Delete Car' }).click();
+    await deleteOnPage(page, 'Car');
     await expect(page.getByRole('list', { name: 'Cars' }).getByRole('listitem')).toHaveCount(19);
     await open(page, '#/data');
     await page.locator('#import-file').setInputFiles(path);

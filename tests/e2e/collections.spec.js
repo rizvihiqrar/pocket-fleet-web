@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, loadSamples, setStatus, expectNoAxeViolations } from './helpers.js';
+import { open, loadSamples, setStatus, expectNoAxeViolations, deleteOnPage } from './helpers.js';
 import { readFile } from 'node:fs/promises';
 
 const carsList = (page, name = 'Cars') => page.getByRole('list', { name }).getByRole('listitem');
@@ -24,8 +24,7 @@ test.describe('collections', () => {
     await page.getByLabel('Name').fill('Weekend Shelf');
     await page.getByRole('button', { name: 'Save Collection' }).click();
     await expect(page.getByRole('heading', { name: 'Weekend Shelf', level: 2 })).toBeVisible();
-    page.once('dialog', (d) => d.accept());
-    await page.getByRole('button', { name: 'Delete Collection' }).click();
+    await deleteOnPage(page, 'Collection');
     await expect(page.getByText('No collections yet.')).toBeVisible();
   });
 
@@ -196,8 +195,7 @@ test.describe('backups keep collections', () => {
     for (const name of ['Garage', 'Fords']) {
       await open(page, '#/collections');
       await page.getByRole('link', { name: new RegExp(name) }).click();
-      page.once('dialog', (d) => d.accept());
-      await page.getByRole('button', { name: 'Delete Collection' }).click();
+      await deleteOnPage(page, 'Collection');
     }
     await expect(page.getByText('No collections yet.')).toBeVisible();
     await open(page, '#/data');
@@ -212,8 +210,7 @@ test.describe('backups keep collections', () => {
     for (const name of ['Garage', 'Fords']) {
       await open(page, '#/collections');
       await page.getByRole('link', { name: new RegExp(name) }).click();
-      page.once('dialog', (d) => d.accept());
-      await page.getByRole('button', { name: 'Delete Collection' }).click();
+      await deleteOnPage(page, 'Collection');
     }
     await open(page, '#/data');
     await page.locator('#import-file').setInputFiles(await csvDl.path());

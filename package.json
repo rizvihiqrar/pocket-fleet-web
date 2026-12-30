@@ -12,6 +12,7 @@
     "preview": "vite preview --port 4377 --host",
     "lint": "eslint .",
     "check:wording": "node scripts/check-wording.mjs",
+    "check:races": "node scripts/check-test-races.mjs",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
     "scanner:generate": "node tests/scanner-set/generate.mjs",
     "scanner:test": "node tests/scanner-set/run.mjs",
