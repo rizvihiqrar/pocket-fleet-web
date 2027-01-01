@@ -1,7 +1,7 @@
 {
-  "name": "Pocket Fleet: A Diecast Collection Keeper",
+  "name": "Pocket Fleet: A Hot Wheels Collection Keeper (Unofficial)",
   "short_name": "Pocket Fleet",
-  "description": "Diecast collection and wishlist keeper with an offline photo scan.",
+  "description": "Unofficial Hot Wheels collection and wishlist keeper with an offline photo scan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

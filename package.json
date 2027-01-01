@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Pocket Fleet: a phone-first diecast collection keeper (Hot Wheels, Matchbox and other 1:64 cars) with an offline photo scan. Everything stays on the device.",
+  "description": "Pocket Fleet: a phone-first, unofficial Hot Wheels collection keeper (also Matchbox and other 1:64 cars) with an offline photo scan. Everything stays on the device.",
   "license": "MIT",
   "scripts": {
     "prepare:ocr": "node scripts/copy-ocr-assets.mjs",
