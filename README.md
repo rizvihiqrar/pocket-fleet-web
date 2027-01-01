@@ -1,12 +1,12 @@
-<p align="center"><a href="docs/assets/banner.svg"><img src="docs/assets/banner.svg" alt="Pocket Fleet: a diecast collection keeper with an offline photo scan" width="100%"></a></p>
+<p align="center"><a href="docs/assets/banner.svg"><img src="docs/assets/banner.svg" alt="Pocket Fleet: an unofficial Hot Wheels collection keeper with an offline photo scan" width="100%"></a></p>
 
-# Pocket Fleet: A Diecast Collection Keeper
+# Pocket Fleet: A Hot Wheels Collection Keeper (Unofficial)
 
-Pocket Fleet keeps a die-cast collection on your phone: what you own, what you want, what you have twice, what is missing from each series, and your own collections ("Silver Toyotas", "Old Chevys"). It works with Hot Wheels, Matchbox and other 1:64 brands. Photograph a card (or scan a QR label you printed) and it says in green, red or amber whether to buy. It runs in the browser, works with no signal, and nothing leaves the device.
+Pocket Fleet keeps a Hot Wheels collection on your phone: what you own, what you want, what you have twice, what is missing from each series, and your own collections ("Silver Toyotas", "Old Chevys"). It works with Hot Wheels, Matchbox and other 1:64 brands. Photograph a card (or scan a QR label you printed) and it says in green, red or amber whether to buy. It runs in the browser, works with no signal, and nothing leaves the device.
 
 **[Technical guide →](TECHNICAL.md)**  ·  **[Live demo →](https://rizvihiqrar.github.io/pocket-fleet-web/)**
 
-> Personal project, built in the open. This is the web version (`pocket-fleet-web`). Not affiliated with Mattel. Hot Wheels and Matchbox are trademarks of their owners.
+> Personal project, built in the open. Unofficial fan project. This is the web version (`pocket-fleet-web`). Not affiliated with Mattel. Hot Wheels and Matchbox are trademarks of their owners.
 
 <p align="center"><a href="docs/assets/shop-trip-red.png"><img src="docs/assets/shop-trip-red.png" alt="Shop Trip result: a red Already Owned banner for a scanned car, with the car name and a warning not to buy a duplicate" width="320"></a></p>
 
