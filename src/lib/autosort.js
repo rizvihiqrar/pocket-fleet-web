@@ -62,15 +62,19 @@ export function sanitizeCollections(list) {
   return out;
 }
 
-// Owned copies of this same car already in the library: same id, or same toy number, or same name and series.
-// (A barcode alone is not used: a package barcode can be shared by several cars.)
+// Owned copies of this same car already in the library. A draft that is a saved car (its id is in the library)
+// counts only its own record, so the number always matches the result banner. A new draft counts a car with the
+// same toy number (when the series does not clearly differ), or the same name in the same named series.
+// A barcode alone is not used: a package barcode can be shared by several cars.
 export function duplicateCount(draft, cars) {
   const d = cleanDraft(draft);
+  const list = sanitizeCars(cars);
+  if (d.id && list.some((c) => c.id === d.id)) return list.filter((c) => c.id === d.id && isOwned(c)).reduce((n, c) => n + c.quantity, 0);
   let n = 0;
-  for (const c of sanitizeCars(cars)) {
-    const same = (d.id && c.id === d.id)
-      || (d.toyNumber && c.toyNumber === d.toyNumber)
-      || (d.name && low(c.name) === low(d.name) && low(c.series) === low(d.series));
+  for (const c of list) {
+    const seriesAgrees = !d.series || !c.series || low(c.series) === low(d.series);
+    const same = (d.toyNumber && c.toyNumber === d.toyNumber && seriesAgrees)
+      || (d.name && d.series && low(c.name) === low(d.name) && low(c.series) === low(d.series));
     if (same && isOwned(c)) n += c.quantity;
   }
   return n;

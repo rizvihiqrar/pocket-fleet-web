@@ -57,7 +57,20 @@ test('duplicate count: Owned x2 is two copies, Owned x1 is one, a new car is non
   assert.equal(duplicateCount({ name: 'rip rod', series: 'street beasts' }, lib()), 1, 'same name and series');
   assert.equal(duplicateCount({ name: 'Rip Rod', series: 'Other' }, lib()), 0, 'same name in another series is a different car');
   assert.equal(duplicateCount({ name: 'Corolla' }, lib()), 0);
+  assert.equal(duplicateCount({ name: 'Rip Rod' }, lib()), 0, 'a name alone, with no series, is not enough');
   assert.equal(autoSortPreview({ id: 'a' }, [], lib()).duplicateCount, 2);
+});
+
+test('a saved car counts only its own record; a toy number reused in another series is a different car', () => {
+  const l = [
+    makeCar({ id: 'x1', name: 'Twin Mill', series: 'A 2023', toyNumber: 'HCT05', status: 'owned', quantity: 1 }),
+    makeCar({ id: 'x2', name: 'Twin Mill', series: 'B 2024', toyNumber: 'HCT05', status: 'owned', quantity: 3 }),
+  ];
+  assert.equal(duplicateCount(l[0], l), 1, 'the banner says Owned x1, so the preview must too');
+  assert.equal(duplicateCount(l[1], l), 3);
+  assert.equal(duplicateCount({ name: 'New One', series: 'A 2023', toyNumber: 'HCT05' }, l), 1, 'a new car with the same toy number and series');
+  assert.equal(duplicateCount({ name: 'New One', series: 'C 2025', toyNumber: 'HCT05' }, l), 0, 'the same toy number in a different series');
+  assert.equal(duplicateCount({ toyNumber: 'HCT05' }, l), 4, 'no series typed yet: every car with that number');
 });
 
 test('a package barcode alone never counts as the same car', () => {

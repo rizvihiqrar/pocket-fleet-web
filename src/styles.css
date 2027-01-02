@@ -187,4 +187,3 @@ label.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px;
 .lens-steps li { margin: 0.6rem 0; }
 .lens-steps li::marker { color: var(--accent); font-weight: 700; }
 .card.lens { margin: 1rem 0 0; }
-.sortcard { margin-top: 0.75rem; }

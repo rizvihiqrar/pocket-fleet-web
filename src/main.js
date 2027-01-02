@@ -21,7 +21,8 @@ const $main = document.getElementById('main');
 const BASE = new URL('./', location.href).href;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Stored records that cannot be read are skipped in memory; nothing is written back.
+// Stored records that cannot be read are left out of memory. A car is only written when you save it; the
+// collections list is written whole, so the next save of collections stores it without the records left out.
 const loadCars = async () => sanitizeCars(await db.allCars());
 const byId = (id) => cars.find((c) => c.id === id);
 
@@ -758,6 +759,7 @@ function viewScan(mode) {
   document.getElementById('typed').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = val('typed-q');
+    lastCanvas = null; // a typed lookup has no photo; Copy Photo must not hand over an older one
     const found = lookupTyped(cars, q);
     const digits = q.replace(/\D/g, '');
     showResult({ ...found, codes: digits.length >= 8 ? [{ text: digits }] : [], ocrText: q }, null, shop);
@@ -851,6 +853,8 @@ async function route() {
   const [path, query] = (location.hash.slice(1) || '/library').split('?');
   const params = new URLSearchParams(query || '');
   const [, name, arg] = path.split('/');
+  // The captured photo is kept only for the Scan and Add Car screens, where Copy Photo can use it.
+  if (!(name === 'scan' || name === 'shop' || (name === 'car' && arg === 'new'))) lastCanvas = null;
   document.querySelectorAll('.tabs a').forEach((a) => {
     if (a.dataset.route === name || (name === 'car' && a.dataset.route === 'library')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
