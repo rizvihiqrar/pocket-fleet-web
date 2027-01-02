@@ -560,7 +560,7 @@ function viewData() {
   });
 }
 
-// ---------------------------------------------------------------- Scan and Shop Trip
+// ---------------------------------------------------------------- Scan and Quick Verdict
 let ocrEngine;
 async function getOcr() {
   if (!ocrEngine) {
@@ -712,13 +712,21 @@ function mountSortPreview(root, { read, write }) {
   return { redraw: (keepEditing = false) => { if (!keepEditing) { editing = null; message = ''; } draw(); } };
 }
 
-function viewScan(mode) {
-  const shop = mode === 'shop';
-  $main.innerHTML = `<h2>${shop ? 'Shop Trip' : 'Scan A Card'}</h2>
-  <p class="muted">${shop ? 'Check a card on the peg before you buy. Owned and Duplicate are red, Wishlist is amber, and New is green.' : 'Capture a photo of a car, its card, or a Pocket Fleet label. The app reads the QR label, barcode, and printed text on this device, matches it to your library, and shows where a new car would sort.'}
+// Quick Verdict is the in-store mode of Scan: the same scan and the same four words, with a bigger answer and
+// shorter buttons. It is remembered on this device. The old Shop Trip address turns it on.
+const QUICK_KEY = 'pf-quick-verdict';
+const quickOn = () => { try { return localStorage.getItem(QUICK_KEY) === '1'; } catch { return false; } };
+const setQuick = (on) => { try { localStorage.setItem(QUICK_KEY, on ? '1' : '0'); } catch { /* storage blocked: the switch still works for this visit */ } };
+
+function viewScan() {
+  let shop = quickOn();
+  $main.innerHTML = `<h2>Scan A Card</h2>
+  <p class="muted">Capture a photo of a car, its card, or a Pocket Fleet label. The app reads the QR label, barcode, and printed text on this device, matches it to your library, and shows where a new car would sort.
   Pocket Fleet uploads nothing, and reading a card needs no signal.</p>
+  <div class="quick-row"><label class="check" for="quick-verdict"><input type="checkbox" id="quick-verdict" aria-describedby="quick-hint"${shop ? ' checked' : ''}>Quick Verdict</label>
+    <p class="hint" id="quick-hint">For a card on the peg in a shop: a bigger Owned, Duplicate, Wishlist, or New answer, so you can decide whether to buy. It is remembered on this device.</p></div>
   <section class="card step" aria-labelledby="step1"><h3 id="step1"><span class="stepno" aria-hidden="true">1</span>Step 1: Capture</h3>
-    <div class="row"><label class="btn primary" for="scan-file">${shop ? 'Check A Card' : 'Take Or Choose Photo'}</label><input id="scan-file" class="sr" type="file" accept="image/*" capture="environment">
+    <div class="row"><label class="btn primary" for="scan-file" id="scan-file-label">${shop ? 'Check A Card' : 'Take Or Choose Photo'}</label><input id="scan-file" class="sr" type="file" accept="image/*" capture="environment">
     <button type="button" id="cam-start" hidden>Use Live Camera</button></div>
     <div id="cam" hidden><video id="video" class="live" playsinline muted aria-label="Live camera view"></video>
       <div class="row"><button type="button" class="primary" id="cam-snap">${shop ? 'Check This Card' : 'Take Photo'}</button><button type="button" id="cam-stop">Cancel</button></div></div>
@@ -726,13 +734,20 @@ function viewScan(mode) {
       <div class="row"><input id="typed-q" type="text" autocomplete="off" placeholder="Like 074299123456, HCT05, or Twin Mill"><button type="submit">Look Up</button></div></form>
   </section>
   <section class="card step" aria-labelledby="step2"><h3 id="step2"><span class="stepno" aria-hidden="true">2</span>Step 2: Match</h3>
-    <div id="scan-out" aria-live="polite"><p class="muted">Your match shows here as Owned, Duplicate, Wishlist, or New.</p></div>
+    <div id="scan-out" aria-live="polite"><p class="muted">Your match shows here as Owned, Duplicate, Wishlist, or New.</p>${cars.length ? '' : '<p class="hint" id="empty-hint">Your library is empty, so nothing can match yet. Open <a href="#/library">Library</a> to add a car or load sample entries first.</p>'}</div>
     ${lensPanelHtml(false)}
   </section>
   <section class="card step" aria-labelledby="step3"><h3 id="step3"><span class="stepno" aria-hidden="true">3</span>Step 3: Auto-Sort</h3>
     <div id="sort-out"><p class="muted">Once a car is matched, this shows the series, year, colour, and format it would sort under, and the automatic collections it would join.</p></div>
   </section>`;
   const out = document.getElementById('scan-out');
+  const applyQuick = () => {
+    $main.classList.toggle('quick-on', shop);
+    document.getElementById('scan-file-label').textContent = shop ? 'Check A Card' : 'Take Or Choose Photo';
+    document.getElementById('cam-snap').textContent = shop ? 'Check This Card' : 'Take Photo';
+  };
+  applyQuick();
+  document.getElementById('quick-verdict').addEventListener('change', (e) => { shop = e.target.checked; setQuick(shop); applyQuick(); });
   const sortOut = document.getElementById('sort-out');
 
   // Lens is a manual step: "Use These" takes the suggested fields to the Add Car form for you to check.
@@ -748,7 +763,7 @@ function viewScan(mode) {
       const { image, canvas } = await pixelsFrom(source);
       lastCanvas = canvas;
       const result = await recognise(image, cars, engines);
-      showResult(result, canvas.toDataURL('image/jpeg', 0.6), shop);
+      showResult(result, canvas.toDataURL('image/jpeg', 0.6));
     } catch (err) {
       out.innerHTML = `<div class="verdict none" role="alert"><p class="big"><span class="icon" aria-hidden="true">?</span>Not Sure</p><p>The scan failed: ${esc(err.message || err)}. Try again or search by hand.</p></div>`;
     }
@@ -762,7 +777,7 @@ function viewScan(mode) {
     lastCanvas = null; // a typed lookup has no photo; Copy Photo must not hand over an older one
     const found = lookupTyped(cars, q);
     const digits = q.replace(/\D/g, '');
-    showResult({ ...found, codes: digits.length >= 8 ? [{ text: digits }] : [], ocrText: q }, null, shop);
+    showResult({ ...found, codes: digits.length >= 8 ? [{ text: digits }] : [], ocrText: q }, null);
   });
 
   if (navigator.mediaDevices?.getUserMedia) {
@@ -784,7 +799,7 @@ function viewScan(mode) {
     document.getElementById('cam-stop').addEventListener('click', () => { stopCamera(); document.getElementById('cam').hidden = true; });
   }
 
-  function showResult(result, thumb, shopMode) {
+  function showResult(result, thumb) {
     const car = result.car;
     const v = shopVerdict(car);
     const via = { label: 'Pocket Fleet label', barcode: 'package barcode', 'toy-number': 'toy number', 'toy-number+name': 'toy number and name', 'name+series': 'name and series', name: 'name', 'typed-barcode': 'the barcode you typed', 'typed-toy-number': 'the toy number you typed', 'typed-name': 'the name you typed' }[result.via] || '';
@@ -821,10 +836,10 @@ function viewScan(mode) {
       sortOut.innerHTML = `<p class="muted">Nothing is matched yet, so there is nothing to sort. If you add it as a new car, the preview appears on the Add Car form.</p>${readBox}`;
     }
     document.getElementById('verdict').focus();
-    const save = async (next, msg) => { await db.putCar(next); cars = await loadCars(); toast(msg); showResult({ ...result, car: byId(next.id) }, thumb, shopMode); };
+    const save = async (next, msg) => { await db.putCar(next); cars = await loadCars(); toast(msg); showResult({ ...result, car: byId(next.id) }, thumb); };
     document.getElementById('act-owned')?.addEventListener('click', () => save(markOwned(draft), 'Marked as owned.'));
     document.getElementById('act-wish')?.addEventListener('click', () => save({ ...draft, status: 'wishlist' }, 'Added to wishlist.'));
-    document.getElementById('act-wrong')?.addEventListener('click', () => showResult({ ...result, car: null, outcome: 'not-sure', via: null, confidence: 'none', reason: 'Okay, that was not the car.', candidates: result.candidates }, thumb, shopMode));
+    document.getElementById('act-wrong')?.addEventListener('click', () => showResult({ ...result, car: null, outcome: 'not-sure', via: null, confidence: 'none', reason: 'Okay, that was not the car.', candidates: result.candidates }, thumb));
     document.getElementById('act-add')?.addEventListener('click', () => {
       const t = parseCardText(result.ocrText || '');
       sessionStorage.setItem('hwk-prefill', JSON.stringify({ toyNumber: t.toyNumbers[0] || '', barcode: ((result.codes || []).find((c) => !String(c.text).startsWith('hwk:')) || {}).text || '' }));
@@ -847,18 +862,62 @@ function applyTheme(t) {
   document.querySelector('meta[name=theme-color]').content = dark ? '#0e1013' : '#f6f4f0';
 }
 
+// ---------------------------------------------------------------- More menu (a disclosure: button plus list of links)
+function closeMore(returnFocus = false) {
+  const btn = document.getElementById('more-btn');
+  const menu = document.getElementById('more-menu');
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  btn.setAttribute('aria-expanded', 'false');
+  if (returnFocus) btn.focus();
+}
+
+function wireMore() {
+  const btn = document.getElementById('more-btn');
+  const menu = document.getElementById('more-menu');
+  const links = () => [...menu.querySelectorAll('a')];
+  btn.addEventListener('click', () => {
+    if (menu.hidden) { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); } else closeMore();
+  });
+  // Choosing a link closes the menu and puts focus back on the More button, so focus is never lost.
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) closeMore(true); });
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeMore(true); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const list = links();
+      const i = list.indexOf(document.activeElement);
+      if (i === -1 && document.activeElement !== btn) return;
+      e.preventDefault();
+      const next = e.key === 'ArrowDown' ? (i + 1) % list.length : (i <= 0 ? list.length - 1 : i - 1);
+      list[next].focus();
+    }
+  });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.more-wrap')) closeMore(); });
+  // Tabbing out of the menu closes it, so it never stays open behind the page.
+  menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.closest('.more-wrap')) closeMore(); });
+}
+
 async function route() {
   routeToken++;
   stopCamera();
-  const [path, query] = (location.hash.slice(1) || '/library').split('?');
+  $main.classList.remove('quick-on');
+  const [path, query] = (location.hash.slice(1) || '/scan').split('?');
   const params = new URLSearchParams(query || '');
-  const [, name, arg] = path.split('/');
+  let [, name, arg] = path.split('/');
+  // Shop Trip is now the Quick Verdict switch on Scan: the old address still works and turns the switch on.
+  if (name === 'shop') { setQuick(true); history.replaceState(null, '', '#/scan'); name = 'scan'; }
   // The captured photo is kept only for the Scan and Add Car screens, where Copy Photo can use it.
-  if (!(name === 'scan' || name === 'shop' || (name === 'car' && arg === 'new'))) lastCanvas = null;
+  if (!(name === 'scan' || (name === 'car' && arg === 'new'))) lastCanvas = null;
+  closeMore();
+  const current = name === 'collection' ? 'collections' : name === 'car' ? 'library' : name;
   document.querySelectorAll('.tabs a').forEach((a) => {
-    if (a.dataset.route === name || (name === 'car' && a.dataset.route === 'library')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.dataset.route === current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  if (name === 'scan' || name === 'shop') viewScan(name);
+  const inMore = ['collections', 'series', 'labels', 'data'].includes(current);
+  const moreBtn = document.getElementById('more-btn');
+  if (inMore) moreBtn.setAttribute('aria-current', 'true'); else moreBtn.removeAttribute('aria-current');
+  if (name === 'scan') viewScan();
   else if (name === 'car') await viewCar(decodeURIComponent(arg || 'new'));
   else if (name === 'series') viewSeries();
   else if (name === 'collections') viewCollections();
@@ -878,6 +937,7 @@ async function boot() {
     localStorage.setItem(THEME_KEY, next);
     applyTheme(next);
   });
+  wireMore();
   cars = await loadCars();
   collections = sanitizeCollections(await db.getMeta('collections', []));
   dismissed = await db.getMeta('dismissed', []);

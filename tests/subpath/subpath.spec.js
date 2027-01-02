@@ -4,7 +4,7 @@ import { IMG } from '../e2e/helpers.js';
 test('the app, service worker, manifest and offline text scan all work under /pocket-fleet-web/', async ({ page, context }) => {
   const failed = [];
   page.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
-  await page.goto('');
+  await page.goto('#/library');
   await page.waitForFunction(() => window.__hwkReady === true);
   await page.getByRole('button', { name: 'Load Sample Entries' }).click();
   await expect(page.getByRole('list', { name: 'Cars' }).getByRole('listitem')).toHaveCount(20);
