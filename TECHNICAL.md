@@ -147,7 +147,7 @@ npm run scanner:test       # about 2 to 3 minutes (OCR)
 | Layer | Command | Count |
 | --- | --- | --- |
 | Unit (node:test) | `npm run test:unit` | 80 |
-| Browser (Playwright, Chromium and Firefox) | `npm test` | 72 per browser |
+| Browser (Playwright, Chromium and Firefox) | `npm test` | 73 per browser |
 | Sub-path (served at /pocket-fleet-web/) | `npm run test:subpath` | 1 per browser |
 | Scanner set | `npm run scanner:test` | 53 images |
 

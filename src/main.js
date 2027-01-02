@@ -734,7 +734,7 @@ function viewScan() {
       <div class="row"><input id="typed-q" type="text" autocomplete="off" placeholder="Like 074299123456, HCT05, or Twin Mill"><button type="submit">Look Up</button></div></form>
   </section>
   <section class="card step" aria-labelledby="step2"><h3 id="step2"><span class="stepno" aria-hidden="true">2</span>Step 2: Match</h3>
-    <div id="scan-out" aria-live="polite"><p class="muted">Your match shows here as Owned, Duplicate, Wishlist, or New.</p></div>
+    <div id="scan-out" aria-live="polite"><p class="muted">Your match shows here as Owned, Duplicate, Wishlist, or New.</p>${cars.length ? '' : '<p class="hint" id="empty-hint">Your library is empty, so nothing can match yet. Open <a href="#/library">Library</a> to add a car or load sample entries first.</p>'}</div>
     ${lensPanelHtml(false)}
   </section>
   <section class="card step" aria-labelledby="step3"><h3 id="step3"><span class="stepno" aria-hidden="true">3</span>Step 3: Auto-Sort</h3>

@@ -14,6 +14,17 @@ test.describe('navigation: Scan, Library, More', () => {
     await expect(nav(page).getByRole('link', { name: 'Library' })).not.toHaveAttribute('aria-current', 'page');
   });
 
+  test('Scan says so when the library is empty, and not once it has cars', async ({ page }) => {
+    await open(page, '#/scan');
+    await expect(page.locator('#empty-hint')).toContainText('Your library is empty');
+    await open(page, '#/library');
+    await page.getByRole('button', { name: 'Load Sample Entries' }).click();
+    await expect(page.getByRole('list', { name: 'Cars' }).getByRole('listitem')).toHaveCount(20);
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Scan' }).click();
+    await expect(page.getByRole('heading', { name: 'Scan A Card' })).toBeVisible();
+    await expect(page.locator('#empty-hint')).toHaveCount(0);
+  });
+
   test('the notices stay on the page: unofficial, sample entries, and this device only', async ({ page }) => {
     await open(page, '#/scan');
     const foot = page.locator('footer');
