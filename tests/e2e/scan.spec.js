@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { open, loadSamples, setStatus, scanFile } from './helpers.js';
 
 // The camera is replaced by choosing a file: the synthetic images in tests/scanner-set/images.
-test.describe('scan and shop trip', () => {
+test.describe('scan and quick verdict', () => {
   test.beforeEach(async ({ page }) => {
     await loadSamples(page);
     await setStatus(page, 'sample-03', 'owned', 1); // Deora II: owned
@@ -10,7 +10,7 @@ test.describe('scan and shop trip', () => {
   });
 
   test('a Pocket Fleet label of an owned car is red, with words and an icon', async ({ page }) => {
-    await open(page, '#/shop');
+    await open(page, '#/scan');
     await scanFile(page, 'label-03.jpg');
     const v = page.locator('#verdict');
     await expect(v).toHaveClass(/red/);
@@ -23,7 +23,7 @@ test.describe('scan and shop trip', () => {
   });
 
   test('a card by its barcode: a car not owned is green', async ({ page }) => {
-    await open(page, '#/shop');
+    await open(page, '#/scan');
     await scanFile(page, 'card-01-clean.jpg');
     await expect(page.locator('#verdict')).toHaveClass(/green/);
     await expect(page.locator('#verdict')).toContainText('New');
@@ -31,7 +31,7 @@ test.describe('scan and shop trip', () => {
   });
 
   test('a wishlist car is amber', async ({ page }) => {
-    await open(page, '#/shop');
+    await open(page, '#/scan');
     await scanFile(page, 'card-04-clean.jpg');
     await expect(page.locator('#verdict')).toHaveClass(/amber/);
     await expect(page.locator('#verdict')).toContainText('Wishlist');

@@ -34,8 +34,8 @@ Open the address it prints on your phone (same Wi-Fi). See the phone steps in [T
 
 ## Quick start
 
-1. Open **Library** and press **Load Sample Entries** to try it, or **Add Car** (only the name is needed; the rest sits under **More Details**).
-2. Open **Scan**. Step 1 **Capture**: press **Take Or Choose Photo**, or type a barcode, toy number, or name under it.
+1. The app opens on **Scan**. Open **Library** and press **Load Sample Entries** to try it, or **Add Car** (only the name is needed; the rest sits under **More Details**). The bar has three places: **Scan**, **Library**, and **More** (Collections, Series, Labels, and Data).
+2. Back on **Scan**, step 1 **Capture**: press **Take Or Choose Photo**, or type a barcode, toy number, or name under it.
 3. Step 2 **Match**: **New** is green, **Wishlist** is amber, and **Owned** or **Duplicate** (two or more copies, shown as **Owned x2**) is red. If it is unsure it says **Not Sure** and asks you.
 4. Step 3 **Auto-Sort**: check the Series, Year, Colour, and Format chips and the automatic collections the car would join. Press **Change** on a chip to edit it, then save.
 
@@ -47,13 +47,14 @@ Open the address it prints on your phone (same Wi-Fi). See the phone steps in [T
 - **Google Lens handoff (manual):** Pocket Fleet cannot send a photo to Lens or read what Lens finds (Lens has no public API and cannot be embedded). Copy the photo, open Lens in a new tab, paste the title it gives, and the app suggests the fields for you to confirm. Lens is a separate Google service: the photo leaves your device only if you give it to Lens yourself.
 - **Auto-Sort Preview:** before you save, chips show the Series, Year, Colour, and Format a car would sort under, and the automatic collections it would join. **Change** edits one chip at once. If two automatic collections claim the same car, a short note says so; nothing is blocked.
 - **Series:** what you own and what is still missing from each series.
-- **Shop Trip:** the same scan, worded for the shop: point at a card on the peg and get Owned, Duplicate, Wishlist, or New with words and an icon.
+- **Quick Verdict:** a switch on the Scan screen for a card on the peg in a shop. It makes the Owned, Duplicate, Wishlist, or New answer bigger and the buttons shorter. It is off at first and is remembered on this device. (It replaces the old Shop Trip tab, and the old `#/shop` address still opens Scan with the switch on.)
 - **Keeper labels:** print a QR label for any car, so loose cars (which have no barcode) can be scanned too.
 - **Three ways to recognise a car:** the QR label first, then the package barcode, then the toy number, name and series printed on the card.
 - **Never guesses silently:** a weak read says **Not Sure** and offers suggestions and a manual search. You always confirm.
 - **Works offline:** installable web app; the text reader and barcode reader are bundled, no CDN.
 - **Private:** no accounts, and the app uploads nothing and calls no outside service. The optional Google Lens step is yours to do in a separate tab.
 - **CSV in and out:** keep your library as a file; car ids are in the file, so printed labels still match after a restore.
+- **Calm navigation:** three places in the bar (Scan, Library, More) and a theme button, on one row from a phone to a wide screen. The More list works with a keyboard and a screen reader.
 - **Accessible:** light and dark, keyboard friendly, 44 pixel targets, reduced motion respected, axe clean.
 - **Tested:** unit tests, browser tests on Chromium and Firefox, and a scanner test set with a 90 percent bar.
 

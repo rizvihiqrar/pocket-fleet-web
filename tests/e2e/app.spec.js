@@ -124,9 +124,10 @@ test.describe('look and feel', () => {
     await open(page);
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Skip To Content' })).toBeFocused();
-    for (const name of ['Library', 'Scan', 'Shop Trip', 'Series', 'Labels', 'Data']) {
-      await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name })).toBeVisible();
-    }
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    for (const name of ['Scan', 'Library']) await expect(nav.getByRole('link', { name })).toBeVisible();
+    await expect(nav.getByRole('button', { name: 'More' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Shop Trip' })).toHaveCount(0);
   });
 
   test('buttons and links are at least 44px tall', async ({ page }) => {
@@ -142,7 +143,7 @@ test.describe('look and feel', () => {
       await loadSamples(page);
       await setStatus(page, 'sample-01', 'owned', 2);
       await setStatus(page, 'sample-02', 'wishlist');
-      for (const hash of ['#/library', '#/scan', '#/shop', '#/series', '#/collections', '#/labels?by=series', '#/data', '#/car/sample-01', '#/car/new']) {
+      for (const hash of ['#/library', '#/scan', '#/series', '#/collections', '#/labels?by=series', '#/data', '#/car/sample-01', '#/car/new']) {
         await open(page, hash);
         await expectNoAxeViolations(page);
       }

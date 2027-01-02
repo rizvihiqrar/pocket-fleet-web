@@ -2,7 +2,7 @@
 
 [← Back to overview](README.md)
 
-Contents: [Architecture](#architecture) · [Collections](#collections-and-rules) · [Run it on your phone](#run-it-on-your-phone) · [How a scan works](#how-a-scan-works) · [Keeper labels](#keeper-labels) · [Library and CSV](#library-and-csv) · [Offline](#offline) · [Scanner test set](#scanner-test-set) · [Tests](#tests) · [CI](#ci) · [Design rules](#design-rules) · [Limits and decisions](#limits-and-decisions)
+Contents: [Architecture](#architecture) · [Navigation](#navigation-and-quick-verdict) · [Collections](#collections-and-rules) · [Run it on your phone](#run-it-on-your-phone) · [How a scan works](#how-a-scan-works) · [Keeper labels](#keeper-labels) · [Library and CSV](#library-and-csv) · [Offline](#offline) · [Scanner test set](#scanner-test-set) · [Tests](#tests) · [CI](#ci) · [Design rules](#design-rules) · [Limits and decisions](#limits-and-decisions)
 
 ## Architecture
 
@@ -78,6 +78,12 @@ The scan screen has three steps. **Capture** is the camera or photo file picker,
 
 **Google Lens handoff is manual and never automatic.** Lens has no public API and cannot be embedded, so Pocket Fleet cannot send a photo to Lens or read what Lens finds. The panel gives three steps: **Copy Photo** (`navigator.clipboard.write` with a PNG, shown only where the browser supports it; a failure gives a plain message), **Open Google Lens** (a link to `https://lens.google.com/` with `target="_blank"` and `rel="noopener noreferrer"`), and paste the title Lens gives into the Lens Title box, then **Read It** (`parseLensTitle`). The panel says plainly that Lens is a separate Google service, that the photo leaves the device only if you give it to Lens yourself, and that Pocket Fleet itself uploads nothing. The copied photo stays in memory only and is never stored or sent by the app.
 
+## Navigation and Quick Verdict
+
+The bar has **Scan**, **Library**, and **More**, and a theme button (an icon button with the name Switch Theme, `aria-pressed`, 44 px) at the right of the header. The default route is `#/scan`. **More** is a disclosure (`src/main.js`, `wireMore`): a button with `aria-expanded` and `aria-controls` that opens a list of links to Collections, Series, Labels, and Data. It closes on Escape (focus returns to the button), on a click outside, on Tab out of the list, and after a link is chosen (focus returns to the button). Arrow keys move through the links. The button gets `aria-current="true"` when the current page is one of the four (or a single collection). It does not depend on hover. Up to 600 px the list is a full-width sheet under the bar, and every target is at least 44 px.
+
+**Quick Verdict** replaces the old Shop Trip tab. It is a checkbox on the Scan screen, off at first and kept in `localStorage` (`pf-quick-verdict`). It uses the same scan and the same words (Owned, Duplicate, Wishlist, New, and Not Sure), with a larger answer and shorter buttons. The old `#/shop` address turns it on and is replaced by `#/scan` in the address bar, so old links and bookmarks still work. The notices (not affiliated with Mattel, sample entries, and stored only on this device) stay in the footer on every page.
+
 ## Keeper labels
 
 A label's text is `hwk:<car-id>.<check>`, where `<check>` is two base-36 characters from a hash of the id. The check is not security, it only means a damaged or hand-edited code is rejected.
@@ -141,15 +147,17 @@ npm run scanner:test       # about 2 to 3 minutes (OCR)
 | Layer | Command | Count |
 | --- | --- | --- |
 | Unit (node:test) | `npm run test:unit` | 80 |
-| Browser (Playwright, Chromium and Firefox) | `npm test` | 54 per browser |
+| Browser (Playwright, Chromium and Firefox) | `npm test` | 72 per browser |
 | Sub-path (served at /pocket-fleet-web/) | `npm run test:subpath` | 1 per browser |
 | Scanner set | `npm run scanner:test` | 53 images |
 
-Unit tests cover the library logic (own/want/duplicates, missing by series, shop verdicts), CSV round trips and id stability, the QR round trip (draw a label, decode the image, same id), tamper and unknown labels, the print sheet selection, OCR text parsing and the matcher.
+Unit tests cover the library logic (own/want/duplicates, missing by series, result words), CSV round trips and id stability, the QR round trip (draw a label, decode the image, same id), tamper and unknown labels, the print sheet selection, OCR text parsing and the matcher.
 
 Unit tests also cover the Auto-Sort Preview (`tests/unit/autosort.test.js`): chips, rules, collisions, the owned count, malformed fields and stored records, and a Change on each chip. The scan browser tests (`tests/e2e/autosort.spec.js`) check the three steps, the Lens panel text and links, Copy Photo hidden or failing, the four result words, the typed fallback, Change on each chip, keyboard use, damaged stored collections, no request leaving the app, axe in both themes, and layout at 1440, 1280, and 390 px.
 
-Browser tests replace the camera by choosing a file (the synthetic images): red, green and amber verdicts with their words, a text-only read, Not Sure for a car not in the library, tampered and unknown labels, Mark As Owned, Not This Car, add-as-new prefill, library filters and search, CSV export and import through real downloads, per-car PNG download, print sheet counts, the theme toggle, keyboard reach, 44 pixel targets, axe (WCAG 2 A and AA) on every screen in light and dark with reduced motion, and the offline test.
+Navigation tests (`tests/e2e/nav.spec.js`) cover the default route, the footer notices, the theme button, More (open, close, Escape, outside click, arrow keys, focus return, the current-page mark), the `#/shop` redirect, Quick Verdict and its memory, one calm row at 1440, 1280, and 390 px with the list open and closed, and axe with More open in both themes.
+
+Browser tests replace the camera by choosing a file (the synthetic images): red, green and amber verdicts with their words, a text-only read, Not Sure for a car not in the library, tampered and unknown labels, Mark As Owned, Not This Car, add-as-new prefill, library filters and search, CSV export and import through real downloads, per-car PNG download, print sheet counts, the theme button, keyboard reach, 44 pixel targets, axe (WCAG 2 A and AA) on every screen in light and dark with reduced motion, and the offline test.
 
 `npm run scanner:test` and `scripts/deliberate-breaks.mjs`:
 
