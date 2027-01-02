@@ -22,6 +22,15 @@ const breaks = [
   ['Lens parser forgets the make aliases', 'src/lib/lens.js', 'for (const [alias, mk] of Object.entries(MAKE_ALIASES)) {', 'for (const [alias, mk] of Object.entries({})) {'],
   ['CSV drops the collections column', 'src/lib/csv.js', "'tags', 'dateAdded', 'collections'];", "'tags', 'dateAdded'];"],
   ['Backup forgets the rules', 'src/lib/collections.js', "rules: kind === 'auto' ? (fields.rules || [])", "rules: kind === 'auto' ? ([] || [])"],
+  ['Two copies shown as Owned, not Duplicate', 'src/lib/library.js', 'if (n >= 2) return', 'if (n >= 3) return'],
+  ['Wishlist car shown as New', 'src/lib/library.js', "if (car.status === 'wishlist') return { tone: 'amber'", "if (car.status === 'never') return { tone: 'amber'"],
+  ['Typed shared barcode guessed', 'src/lib/library.js', 'if (hits.length === 1) return found(hits[0], \'typed-barcode\');', 'if (hits.length >= 1) return found(hits[0], \'typed-barcode\');'],
+  ['Auto-Sort collision check dropped', 'src/lib/autosort.js', 'list.length >= 2 ? [{', 'list.length >= 99 ? [{'],
+  ['Auto-Sort: a malformed collection throws', 'src/lib/autosort.js', '    } catch { /* one bad collection must not hide the others */ }', '    } finally { /* one bad collection hides the others */ }'],
+  ['Auto-Sort: manual collection joined by itself', 'src/lib/autosort.js', "col.kind !== 'auto' ||", "col.kind === 'nope' ||"],
+  ['Auto-Sort: owned count ignores quantity', 'src/lib/autosort.js', 'n += c.quantity;', 'n += 1;'],
+  ['Auto-Sort: override edits the wrong field', 'src/lib/autosort.js', 'draft: { ...d, [key]: v }', "draft: { ...d, series: v }"],
+  ['Auto-Sort: any year accepted', 'src/lib/autosort.js', '!/^\\d{4}$/.test(v) ||', 'false ||'],
 ];
 
 let missed = 0;

@@ -14,7 +14,9 @@ test.describe('scan and shop trip', () => {
     await scanFile(page, 'label-03.jpg');
     const v = page.locator('#verdict');
     await expect(v).toHaveClass(/red/);
-    await expect(v).toContainText('Already Owned');
+    await expect(v).toContainText('Owned');
+    await expect(v).toContainText('Owned x1');
+    await expect(v).not.toContainText('Duplicate');
     await expect(v).toContainText('Do not buy a duplicate');
     await expect(v).toContainText('Deora II');
     await expect(v).toContainText('Pocket Fleet label');
@@ -24,7 +26,7 @@ test.describe('scan and shop trip', () => {
     await open(page, '#/shop');
     await scanFile(page, 'card-01-clean.jpg');
     await expect(page.locator('#verdict')).toHaveClass(/green/);
-    await expect(page.locator('#verdict')).toContainText('Not Owned');
+    await expect(page.locator('#verdict')).toContainText('New');
     await expect(page.locator('#verdict')).toContainText('Twin Mill');
   });
 
@@ -32,7 +34,7 @@ test.describe('scan and shop trip', () => {
     await open(page, '#/shop');
     await scanFile(page, 'card-04-clean.jpg');
     await expect(page.locator('#verdict')).toHaveClass(/amber/);
-    await expect(page.locator('#verdict')).toContainText('On Wishlist');
+    await expect(page.locator('#verdict')).toContainText('Wishlist');
   });
 
   test('a blurry card is read from its printed text and asks to be checked', async ({ page }) => {

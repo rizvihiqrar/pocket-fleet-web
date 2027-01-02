@@ -92,12 +92,43 @@ export function searchCars(cars, query) {
   return cars.filter((c) => [c.name, c.series, c.toyNumber, c.colour, c.barcode, c.year].join(' ').toLowerCase().includes(q));
 }
 
-// The shop-trip answer. Colour is never the only signal: every verdict has an icon and words.
+// The instant answer uses exactly four words: Owned, Duplicate, Wishlist, New. Colour is never the only
+// signal: every verdict has an icon and words. Duplicate means two or more copies are owned ("Owned x2").
+export const RESULT_WORDS = ['Owned', 'Duplicate', 'Wishlist', 'New'];
 export function shopVerdict(car) {
-  if (!car) return { tone: 'none', icon: '?', label: 'Not Sure', text: 'Not sure. Search by hand or try another photo.' };
-  if (isOwned(car)) return { tone: 'red', icon: '\u2716', label: 'Already Owned', text: `Already owned (${car.quantity}). Do not buy a duplicate.` };
-  if (car.status === 'wishlist') return { tone: 'amber', icon: '\u2605', label: 'On Wishlist', text: 'On your wishlist. Worth buying.' };
-  return { tone: 'green', icon: '\u2714', label: 'Not Owned', text: 'Not owned yet. Safe to buy.' };
+  if (!car) return { tone: 'none', icon: '?', label: 'Not Sure', count: '', text: 'Not sure. Search by hand or try another photo.' };
+  if (isOwned(car)) {
+    const n = car.quantity;
+    if (n >= 2) return { tone: 'red', icon: '\u2716', label: 'Duplicate', count: `Owned x${n}`, text: `You own ${n} of this car. Do not buy another.` };
+    return { tone: 'red', icon: '\u2716', label: 'Owned', count: 'Owned x1', text: 'You already own this car. Do not buy a duplicate.' };
+  }
+  if (car.status === 'wishlist') return { tone: 'amber', icon: '\u2605', label: 'Wishlist', count: '', text: 'On your wishlist. Worth buying.' };
+  return { tone: 'green', icon: '\u2714', label: 'New', count: '', text: 'Not owned yet. Safe to buy.' };
+}
+
+// The typed fallback (barcode digits, toy number or name) gives the same kind of answer as a photo scan:
+// one exact match, or not sure with candidates. It never guesses among several.
+export function lookupTyped(cars, input) {
+  const q = String(input ?? '').trim();
+  const list = Array.isArray(cars) ? cars.filter((c) => c && typeof c === 'object') : [];
+  const notSure = (reason, candidates = []) => ({ outcome: 'not-sure', car: null, via: null, confidence: 'none', reason, candidates: candidates.slice(0, 8), typed: q });
+  const found = (car, via) => ({ outcome: 'match', car, via, confidence: 'exact', reason: '', candidates: [], typed: q });
+  if (!q) return notSure('Type a barcode, a toy number, or part of a name first.');
+  const digits = q.replace(/\D/g, '');
+  if (digits.length >= 8 && digits.length === q.replace(/\s/g, '').length) {
+    const hits = list.filter((c) => c.barcode && String(c.barcode).replace(/\D/g, '').slice(-12) === digits.slice(-12));
+    if (hits.length === 1) return found(hits[0], 'typed-barcode');
+    if (hits.length > 1) return notSure('More than one car shares that barcode. Pick the right one.', hits);
+    return notSure('No car in this library has that barcode.');
+  }
+  const toy = q.toUpperCase().replace(/\s+/g, '');
+  const byToy = list.filter((c) => c.toyNumber && String(c.toyNumber).toUpperCase() === toy);
+  if (byToy.length === 1) return found(byToy[0], 'typed-toy-number');
+  if (byToy.length > 1) return notSure('More than one car has that toy number. Pick the right one.', byToy);
+  const byName = list.filter((c) => String(c.name ?? '').trim().toLowerCase() === q.toLowerCase());
+  if (byName.length === 1) return found(byName[0], 'typed-name');
+  const near = searchCars(list, q);
+  return notSure(near.length ? 'No exact match. These are close.' : 'Nothing in this library matches that.', near);
 }
 
 export function markOwned(car, add = 1) {

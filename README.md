@@ -2,15 +2,15 @@
 
 # Pocket Fleet: A Hot Wheels Collection Keeper (Unofficial)
 
-Pocket Fleet keeps a Hot Wheels collection on your phone: what you own, what you want, what you have twice, what is missing from each series, and your own collections ("Silver Toyotas", "Old Chevys"). It works with Hot Wheels, Matchbox and other 1:64 brands. Photograph a card (or scan a QR label you printed) and it says in green, red or amber whether to buy. It runs in the browser, works with no signal, and nothing leaves the device.
+Pocket Fleet keeps a Hot Wheels collection on your phone: what you own, what you want, what you have twice, what is missing from each series, and your own collections ("Silver Toyotas", "Old Chevys"). It works with Hot Wheels, Matchbox and other 1:64 brands. Capture a card (or scan a QR label you printed), and it matches it to your library and says **Owned**, **Duplicate**, **Wishlist**, or **New** in red, amber, or green, then shows where a new car would sort. It runs in the browser, works with no signal, and the app itself uploads nothing.
 
 **[Technical guide →](TECHNICAL.md)**  ·  **[Live demo →](https://rizvihiqrar.github.io/pocket-fleet-web/)**
 
 > Personal project, built in the open. Unofficial fan project. This is the web version (`pocket-fleet-web`). Not affiliated with Mattel. Hot Wheels and Matchbox are trademarks of their owners.
 
-<p align="center"><a href="docs/assets/shop-trip-red.png"><img src="docs/assets/shop-trip-red.png" alt="Shop Trip result: a red Already Owned banner for a scanned car, with the car name and a warning not to buy a duplicate" width="320"></a></p>
+<p align="center"><a href="docs/assets/scan-duplicate-red.png"><img src="docs/assets/scan-duplicate-red.png" alt="The Scan screen: a red Duplicate banner with Owned x2 for a scanned car, and the Auto-Sort Preview chips for Series, Year, Colour, and Format" width="320"></a></p>
 
-*Shop Trip on a phone: red for a car you already own. The words and the icon say the same thing, so colour is never the only signal.*
+*The Scan screen on a phone: red for a car you own twice, with the Auto-Sort Preview below. The words and the icon say the same thing, so colour is never the only signal.*
 
 ## Put It On Your iPhone Home Screen
 
@@ -35,22 +35,24 @@ Open the address it prints on your phone (same Wi-Fi). See the phone steps in [T
 ## Quick start
 
 1. Open **Library** and press **Load Sample Entries** to try it, or **Add Car** (only the name is needed; the rest sits under **More Details**).
-2. Open **Shop Trip**, press **Check A Card** and take a photo of a card.
-3. Green means not owned, red means already owned, amber means on your wishlist. If it is unsure it says **Not Sure** and asks you.
+2. Open **Scan**. Step 1 **Capture**: press **Take Or Choose Photo**, or type a barcode, toy number, or name under it.
+3. Step 2 **Match**: **New** is green, **Wishlist** is amber, and **Owned** or **Duplicate** (two or more copies, shown as **Owned x2**) is red. If it is unsure it says **Not Sure** and asks you.
+4. Step 3 **Auto-Sort**: check the Series, Year, Colour, and Format chips and the automatic collections the car would join. Press **Change** on a chip to edit it, then save.
 
 ## At a glance
 
 - **Library:** own, want (wishlist), duplicates, treasure hunt (TH) and super treasure hunt (STH) flags, a photo for every car, and the details you say out loud: colour, make, model, model year ("silver 1989 Toyota Corolla").
 - **Collections:** make your own (tick cars in), or make automatic ones from rules (make is Toyota, year between 1980 and 1989...) that fill themselves. Suggestions appear after three cars share a make, colour or year.
 - **Group and sort:** by colour, make, model, year, series, line, vehicle type, condition or date added, on top of the Owned, Wishlist, Duplicates, TH, STH and Missing filters.
-- **Paste A Lens Answer:** there is no Google Lens connection (it has no public API). Open Lens, paste the title it gives, and the app suggests the fields for you to confirm.
+- **Google Lens handoff (manual):** Pocket Fleet cannot send a photo to Lens or read what Lens finds (Lens has no public API and cannot be embedded). Copy the photo, open Lens in a new tab, paste the title it gives, and the app suggests the fields for you to confirm. Lens is a separate Google service: the photo leaves your device only if you give it to Lens yourself.
+- **Auto-Sort Preview:** before you save, chips show the Series, Year, Colour, and Format a car would sort under, and the automatic collections it would join. **Change** edits one chip at once. If two automatic collections claim the same car, a short note says so; nothing is blocked.
 - **Series:** what you own and what is still missing from each series.
-- **Shop Trip:** point at a card on the peg, get green, red or amber with words and an icon.
+- **Shop Trip:** the same scan, worded for the shop: point at a card on the peg and get Owned, Duplicate, Wishlist, or New with words and an icon.
 - **Keeper labels:** print a QR label for any car, so loose cars (which have no barcode) can be scanned too.
 - **Three ways to recognise a car:** the QR label first, then the package barcode, then the toy number, name and series printed on the card.
 - **Never guesses silently:** a weak read says **Not Sure** and offers suggestions and a manual search. You always confirm.
 - **Works offline:** installable web app; the text reader and barcode reader are bundled, no CDN.
-- **Private:** no accounts, no uploads, no Google Lens or any outside service.
+- **Private:** no accounts, and the app uploads nothing and calls no outside service. The optional Google Lens step is yours to do in a separate tab.
 - **CSV in and out:** keep your library as a file; car ids are in the file, so printed labels still match after a restore.
 - **Accessible:** light and dark, keyboard friendly, 44 pixel targets, reduced motion respected, axe clean.
 - **Tested:** unit tests, browser tests on Chromium and Firefox, and a scanner test set with a 90 percent bar.
