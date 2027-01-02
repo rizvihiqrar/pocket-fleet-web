@@ -163,3 +163,28 @@ label.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px;
 .car .pick { width: 1.5rem; height: 1.5rem; flex: none; }
 .car > button { flex: none; }
 .suggest { border-color: var(--accent); }
+
+/* ---- Scan: Capture, Match, Auto-Sort ---- */
+.step h3 { margin-top: 0; display: flex; align-items: center; gap: 0.6rem; }
+.stepno { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; font-weight: 700; flex: none; }
+.fallback { margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+.fallback .row { flex-wrap: nowrap; }
+.fallback input { flex: 1; min-width: 0; }
+.fallback button { flex: none; }
+.verdict .count { display: inline-block; font-size: 1rem; font-weight: 500; border: 1px solid currentColor; border-radius: 999px; padding: 0.05rem 0.7rem; margin-left: 0.4rem; vertical-align: middle; }
+.chips { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+@media (min-width: 880px) { .chips { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.chip { background: var(--bg); border: 1px solid var(--line); border-radius: 0.75rem; padding: 0.6rem 0.7rem; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.chip .k { font-size: 0.85rem; color: var(--muted); font-weight: 500; margin: 0; }
+.chip .v { font-weight: 700; overflow-wrap: anywhere; }
+.chip .v.unset { font-weight: 400; color: var(--muted); }
+.chip button { width: 100%; margin-top: 0.3rem; }
+.chip.editing { border-color: var(--accent); }
+.chip.editing .row { margin: 0.3rem 0 0; }
+.chip.editing .row button { flex: 1 1 5rem; padding: 0 0.6rem; }
+.lens summary { font-weight: 500; }
+.lens-steps { padding-left: 1.4rem; list-style: lower-alpha; }
+.lens-steps li { margin: 0.6rem 0; }
+.lens-steps li::marker { color: var(--accent); font-weight: 700; }
+.card.lens { margin: 1rem 0 0; }
+.sortcard { margin-top: 0.75rem; }

@@ -1,7 +1,8 @@
 import './styles.css';
 import starter from '../data/starter-catalogue.json';
 import * as db from './db.js';
-import { makeCar, summary, searchCars, missingBySeries, shopVerdict, markOwned, isOwned, LINES, VEHICLE_TYPES, CONDITIONS } from './lib/library.js';
+import { makeCar, summary, searchCars, missingBySeries, shopVerdict, lookupTyped, markOwned, isOwned, parseTags, LINES, VEHICLE_TYPES, CONDITIONS } from './lib/library.js';
+import { autoSortPreview, applyOverride, sanitizeCars, sanitizeCollections, CHIP_FIELDS } from './lib/autosort.js';
 import { RULE_FIELDS, OP_LABELS, GROUP_FIELDS, makeCollection, collectionCars, collectionsOfCar, addCarsTo, removeCarsFrom, describeRule, progress, suggestions, collectionFromSuggestion, groupCars, sortCars, filterCars } from './lib/collections.js';
 import { parseLensTitle } from './lib/lens.js';
 import { toBackup, fromBackup, applyCsvMemberships } from './lib/backup.js';
@@ -20,6 +21,8 @@ const $main = document.getElementById('main');
 const BASE = new URL('./', location.href).href;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Stored records that cannot be read are skipped in memory; nothing is written back.
+const loadCars = async () => sanitizeCars(await db.allCars());
 const byId = (id) => cars.find((c) => c.id === id);
 
 function toast(msg) {
@@ -141,7 +144,7 @@ function viewLibrary(params) {
   document.getElementById('load-sample')?.addEventListener('click', async () => {
     const list2 = starter.cars.map((c) => makeCar(c));
     await db.putCars(list2);
-    cars = await db.allCars();
+    cars = await loadCars();
     toast(`${list2.length} sample entries loaded.`);
     route();
   });
@@ -195,12 +198,7 @@ async function viewCar(id) {
   const auto = isNew ? [] : collectionsOfCar(cars, collections, car.id).filter((c) => c.kind === 'auto');
   $main.innerHTML = `<h2>${isNew ? 'Add Car' : esc(car.name)}</h2>
   ${isNew ? '' : `<p>${statusBadge(car)}</p>`}
-  ${isNew ? `<section class="card" aria-labelledby="lens-h"><h3 id="lens-h">Paste A Lens Answer</h3>
-    <p class="muted">Pocket Fleet does not connect to Google Lens. Open Lens in another tab, take the photo there, then paste the title it gives, like <i>silver 1989 Toyota Corolla</i>. The app suggests the fields and you confirm.</p>
-    <p><a href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Open Google Lens</a></p>
-    <label for="lens-text">Lens Title</label><input id="lens-text" type="text" placeholder="silver 1989 Toyota Corolla">
-    <div class="row"><button type="button" class="primary" id="lens-read">Read It</button></div>
-    <div id="lens-out" aria-live="polite"></div></section>` : ''}
+  ${isNew ? lensPanelHtml(true) : ''}
   <form id="car-form" class="card" novalidate>
     <div class="grid2">
       <div><label for="f-name">Name</label><input id="f-name" type="text" required value="${esc(car.name)}"></div>
@@ -208,6 +206,7 @@ async function viewCar(id) {
       <div><label for="f-qty">Quantity Owned</label><input id="f-qty" type="number" min="0" value="${car.quantity}"></div>
     </div>
     <details id="more"${isNew && !Object.keys(prefill).length ? '' : ' open'}><summary>More Details</summary>${moreDetailsHtml(car)}</details>
+    ${isNew ? `<section class="card step" aria-labelledby="as-h"><h3 id="as-h">Auto-Sort Preview</h3><p class="muted">Where this car would sort when you save it. Press Change to edit one chip.</p><div id="sort-preview"></div></section>` : ''}
     <p id="form-error" class="hint" role="alert"></p>
     <div class="row"><button type="submit" class="primary">Save Car</button><a class="btn" href="#/library">Cancel</a>${isNew ? '' : '<button type="button" class="danger" id="delete-car">Delete Car</button>'}</div>
   </form>
@@ -235,7 +234,7 @@ async function viewCar(id) {
     const next = makeCar({ id: car.id, name, status, quantity, series: val('f-series'), year: val('f-year'), toyNumber: val('f-toy'), barcode: val('f-barcode'), colour: val('f-colour'), treasureHunt: val('f-th'), notes: val('f-notes'),
       make: val('f-make'), model: val('f-model'), modelYear: val('f-modelyear'), line: val('f-line'), vehicleType: val('f-type'), condition: val('f-condition'), dateAcquired: val('f-acquired'), price: val('f-price'), tags: val('f-tags'), dateAdded: isNew ? '' : car.dateAdded });
     await db.putCar(next);
-    cars = await db.allCars();
+    cars = await loadCars();
     toast('Saved.');
     location.hash = '#/library';
   });
@@ -244,7 +243,7 @@ async function viewCar(id) {
     await db.deleteCar(car.id);
     collections = collections.map((c) => removeCarsFrom(c, [car.id]));
     await db.putMeta('collections', collections);
-    cars = await db.allCars();
+    cars = await loadCars();
     location.hash = '#/library';
   });
   document.getElementById('photo-file')?.addEventListener('change', async (e) => {
@@ -262,30 +261,46 @@ async function viewCar(id) {
   }));
   document.getElementById('print-one')?.addEventListener('click', () => printLabels([car], 'plain'));
   document.getElementById('png-one')?.addEventListener('click', () => downloadLabelPng(car));
-  document.getElementById('lens-read')?.addEventListener('click', () => lensRead());
-  document.getElementById('lens-text')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lensRead(); } });
+  if (isNew) {
+    const fieldOf = { series: 'f-series', year: 'f-year', colour: 'f-colour', condition: 'f-condition' };
+    const preview = mountSortPreview(document.getElementById('sort-preview'), {
+      read: () => ({ id: car.id, name: val('f-name'), series: val('f-series'), year: val('f-year'), toyNumber: val('f-toy'), colour: val('f-colour'), make: val('f-make'), model: val('f-model'),
+        modelYear: val('f-modelyear'), line: val('f-line'), vehicleType: val('f-type'), condition: val('f-condition'), tags: parseTags(val('f-tags')), status: val('f-status'), quantity: val('f-qty') }),
+      write: (key, value) => { document.getElementById(fieldOf[key]).value = value; },
+    });
+    const box = document.getElementById('sort-preview');
+    for (const ev of ['input', 'change']) form.addEventListener(ev, (e) => { if (!box.contains(e.target)) preview.redraw(true); });
+    wireLensPanel(applyLens(preview));
+  }
 }
 
-// Reads the pasted Lens title and shows the guess. Nothing is saved: "Use These" only fills the form.
-function lensRead() {
-  const out = document.getElementById('lens-out');
-  const found = parseLensTitle(val('lens-text'));
-  const rows = [['Colour', found.colour], ['Make', found.make], ['Model', found.model], ['Model Year', found.modelYear], ['Line', found.line]].filter(([, v]) => v);
-  if (!rows.length) { out.innerHTML = '<p role="status">Could not find a colour, make, model or year in that title. Type the details in the form below.</p>'; return; }
-  out.innerHTML = `<div class="card"><p><b>My guess</b></p><ul>${rows.map(([k, v]) => `<li>${k}: <b>${esc(v)}</b></li>`).join('')}</ul>
-    ${found.colours.length > 1 ? `<p class="hint">Two colours were named (${esc(found.colours.join(' and '))}). The first is used; change it if needed.</p>` : ''}
-    <p class="hint">Check it, then use it. You can still edit every field before saving.</p>
-    <div class="row"><button type="button" class="primary" id="lens-use">Use These</button><button type="button" id="lens-clear">Clear</button></div></div>`;
-  document.getElementById('lens-clear').addEventListener('click', () => { out.innerHTML = ''; });
-  document.getElementById('lens-use').addEventListener('click', () => {
+// "Use These" on the Add Car form: fill the fields, then the preview works out the collections again.
+function applyLens(preview) {
+  return (found) => {
+    const out = document.getElementById('lens-out');
     document.getElementById('more').open = true;
     const set = (id, v) => { if (v) document.getElementById(id).value = v; };
     set('f-colour', found.colour); set('f-make', found.make); set('f-model', found.model); set('f-modelyear', found.modelYear);
     if (found.line) set('f-line', found.line);
     if (!val('f-name').trim()) document.getElementById('f-name').value = [found.make, found.model].filter(Boolean).join(' ');
     out.innerHTML = '<p role="status">Filled in. Check the form below, then press Save Car.</p>';
+    preview.redraw();
     document.getElementById('f-name').focus();
-  });
+  };
+}
+
+// Reads the pasted Lens title and shows the guess. Nothing is saved: "Use These" only fills the form.
+function lensRead(onUse) {
+  const out = document.getElementById('lens-out');
+  const found = parseLensTitle(val('lens-text'));
+  const rows = [['Colour', found.colour], ['Make', found.make], ['Model', found.model], ['Model Year', found.modelYear], ['Line', found.line]].filter(([, v]) => v);
+  if (!rows.length) { out.innerHTML = '<p role="status">Could not find a colour, make, model or year in that title. Type the details in the form instead.</p>'; return; }
+  out.innerHTML = `<div class="card"><p><b>My guess</b></p><ul>${rows.map(([k, v]) => `<li>${k}: <b>${esc(v)}</b></li>`).join('')}</ul>
+    ${found.colours.length > 1 ? `<p class="hint">Two colours were named (${esc(found.colours.join(' and '))}). The first is used; change it if needed.</p>` : ''}
+    <p class="hint">Check it, then use it. You can still edit every field before saving.</p>
+    <div class="row"><button type="button" class="primary" id="lens-use">Use These</button><button type="button" id="lens-clear">Clear</button></div></div>`;
+  document.getElementById('lens-clear').addEventListener('click', () => { out.innerHTML = ''; });
+  document.getElementById('lens-use').addEventListener('click', () => onUse(found));
 }
 const val = (id) => document.getElementById(id).value;
 // Go to a page; if it is the page already showing, draw it again (a hash change alone would do nothing).
@@ -539,7 +554,7 @@ function viewData() {
   document.getElementById('load-sample2').addEventListener('click', async () => {
     const list = starter.cars.filter((s) => !byId(s.id)).map((c) => makeCar(c));
     await db.putCars(list);
-    cars = await db.allCars();
+    cars = await loadCars();
     toast(list.length ? `${list.length} sample entries loaded.` : 'Sample entries are already in your library.');
   });
 }
@@ -593,24 +608,144 @@ const engines = {
 let stream;
 function stopCamera() { stream?.getTracks().forEach((t) => t.stop()); stream = null; }
 
+// The photo from the latest capture, kept in memory only so Copy Photo can hand it to the clipboard.
+let lastCanvas = null;
+
+// ---------------------------------------------------------------- Google Lens handoff (manual, never automatic)
+// Pocket Fleet cannot send a photo to Lens or read what Lens finds: there is no API and Lens cannot be embedded.
+// The person copies the photo, opens Lens, and pastes the title back. Nothing here makes a network call.
+function lensPanelHtml(open) {
+  return `<details class="card lens" id="lens-panel"${open ? ' open' : ''}><summary>Identify With Google Lens (Manual)</summary>
+    <p>Lens is a separate Google service. The photo leaves your device only if you give it to Lens yourself. Pocket Fleet itself uploads nothing, and it cannot send a photo to Lens or read what Lens finds. You do these three steps.</p>
+    <ol class="lens-steps">
+      <li><b>Copy the photo.</b> <button type="button" id="lens-copy" hidden>Copy Photo</button><span id="lens-copy-na" hidden>This browser cannot copy photos, so choose the photo in Lens yourself.</span>
+        <span id="lens-copy-msg" class="hint" role="status"></span></li>
+      <li><b>Open Lens.</b> It opens in a new tab. <a class="btn" id="lens-open" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Open Google Lens<span class="sr"> (opens in a new tab)</span></a></li>
+      <li><b>Paste the title it gives</b>, like <i>silver 1989 Toyota Corolla</i>, and read it.
+        <label for="lens-text">Lens Title</label><input id="lens-text" type="text" placeholder="silver 1989 Toyota Corolla">
+        <div class="row"><button type="button" class="primary" id="lens-read">Read It</button></div>
+        <div id="lens-out" aria-live="polite"></div></li>
+    </ol></details>`;
+}
+
+function wireLensPanel(onUse) {
+  const supported = Boolean(navigator.clipboard?.write) && typeof window.ClipboardItem === 'function';
+  document.getElementById('lens-copy').hidden = !supported;
+  document.getElementById('lens-copy-na').hidden = supported;
+  const msg = document.getElementById('lens-copy-msg');
+  document.getElementById('lens-copy')?.addEventListener('click', async () => {
+    if (!lastCanvas) { msg.textContent = 'Take or choose a photo first, then copy it.'; return; }
+    try {
+      const blob = await new Promise((resolve, reject) => lastCanvas.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'));
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      msg.textContent = 'Photo copied. Open Google Lens and paste it there.';
+    } catch {
+      msg.textContent = 'Could not copy the photo. Open Google Lens and choose the photo there yourself.';
+    }
+  });
+  document.getElementById('lens-read').addEventListener('click', () => lensRead(onUse));
+  document.getElementById('lens-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lensRead(onUse); } });
+}
+
+// ---------------------------------------------------------------- Auto-Sort Preview
+const serial = (list) => (list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`);
+
+// Draws the four chips into `root` and keeps them current. `read()` gives the draft car and `write(key, value)`
+// stores one changed field. Change edits only that field, then the collections are worked out again.
+function mountSortPreview(root, { read, write }) {
+  let editing = null;
+  let message = '';
+  let status = '';
+  let focus = null;
+  let shown = '';
+  const editor = (c) => {
+    const control = c.key === 'condition'
+      ? `<select id="as-edit">${[['', 'Not Set'], ...CONDITIONS.map((v) => [v, v.charAt(0).toUpperCase() + v.slice(1)])].map(([v, t]) => `<option value="${v}"${v === c.value ? ' selected' : ''}>${t}</option>`).join('')}</select>`
+      : `<input id="as-edit" type="text" value="${esc(c.value)}"${c.key === 'year' ? ' inputmode="numeric" maxlength="4"' : ''}>`;
+    return `<li class="chip editing"><label for="as-edit" class="k">${c.label}</label>${control}
+      <div class="row"><button type="button" class="primary" data-apply>Apply<span class="sr"> ${c.label}</span></button><button type="button" data-cancel>Cancel<span class="sr"> ${c.label}</span></button></div></li>`;
+  };
+  const draw = () => {
+    const p = autoSortPreview(read(), collections, cars);
+    const html = `<ul class="chips" aria-label="Auto-sort chips">${p.chips.map((c) => (editing === c.key ? editor(c)
+      : `<li class="chip"><span class="k">${c.label}</span><span class="v${c.isSet ? '' : ' unset'}">${c.isSet ? esc(c.shown) : 'Not set'}</span><button type="button" data-chip="${c.key}">Change<span class="sr"> ${c.label}</span></button></li>`)).join('')}</ul>
+      <p class="hint" id="as-msg">${esc(message)}</p>
+      ${p.duplicateCount ? `<p>Already in your library: <b>Owned x${p.duplicateCount}</b>.</p>` : ''}
+      <p><b>Would join:</b> ${p.collections.length ? esc(serial(p.collections.map((c) => c.name))) : 'No automatic collection matches yet.'}</p>
+      ${p.collisions.map((k) => `<p class="hint" data-collision>Note: ${esc(serial(k.names))} are ${k.names.length === 2 ? 'both' : 'all'} automatic collections that match this car. It would appear in each of them.</p>`).join('')}
+      <p class="sr" role="status">${esc(status)}</p>`;
+    // Nothing changed: leave the page alone, so a click that is already on its way to a button is not lost
+    // (a field losing focus fires a change event just before the click lands).
+    if (html === shown && !focus) return;
+    shown = html;
+    root.innerHTML = html;
+    if (focus === 'edit') root.querySelector('#as-edit')?.focus();
+    else if (focus) root.querySelector(`[data-chip="${focus}"]`)?.focus();
+    focus = null;
+  };
+  const apply = () => {
+    const key = editing;
+    const r = applyOverride(read(), key, root.querySelector('#as-edit').value);
+    if (!r.ok) { message = r.message; focus = 'edit'; draw(); return; }
+    write(key, r.draft[key]);
+    editing = null; message = '';
+    const label = CHIP_FIELDS.find((f) => f.key === key).label;
+    const n = autoSortPreview(read(), collections, cars).collections.length;
+    status = `${label} changed. It would join ${n} automatic ${n === 1 ? 'collection' : 'collections'}.`;
+    focus = key;
+    draw();
+  };
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.chip) { editing = b.dataset.chip; message = ''; focus = 'edit'; draw(); }
+    else if ('apply' in b.dataset) apply();
+    else if ('cancel' in b.dataset) { focus = editing; editing = null; message = ''; draw(); }
+  });
+  root.addEventListener('keydown', (e) => {
+    if (!editing || e.target.id !== 'as-edit') return;
+    if (e.key === 'Enter') { e.preventDefault(); apply(); }
+    else if (e.key === 'Escape') { e.preventDefault(); focus = editing; editing = null; message = ''; draw(); }
+  });
+  draw();
+  return { redraw: (keepEditing = false) => { if (!keepEditing) { editing = null; message = ''; } draw(); } };
+}
+
 function viewScan(mode) {
   const shop = mode === 'shop';
   $main.innerHTML = `<h2>${shop ? 'Shop Trip' : 'Scan A Card'}</h2>
-  <p class="muted">${shop ? 'Check a card on the peg before you buy. Green means not owned, red means already owned, amber means on your wishlist.' : 'Take a photo of a car, its card or a Pocket Fleet label. The app reads the QR label, barcode and printed text on this device.'}
-  Nothing is uploaded and no signal is needed.</p>
-  <div class="card">
+  <p class="muted">${shop ? 'Check a card on the peg before you buy. Owned and Duplicate are red, Wishlist is amber, and New is green.' : 'Capture a photo of a car, its card, or a Pocket Fleet label. The app reads the QR label, barcode, and printed text on this device, matches it to your library, and shows where a new car would sort.'}
+  Pocket Fleet uploads nothing, and reading a card needs no signal.</p>
+  <section class="card step" aria-labelledby="step1"><h3 id="step1"><span class="stepno" aria-hidden="true">1</span>Step 1: Capture</h3>
     <div class="row"><label class="btn primary" for="scan-file">${shop ? 'Check A Card' : 'Take Or Choose Photo'}</label><input id="scan-file" class="sr" type="file" accept="image/*" capture="environment">
     <button type="button" id="cam-start" hidden>Use Live Camera</button></div>
     <div id="cam" hidden><video id="video" class="live" playsinline muted aria-label="Live camera view"></video>
       <div class="row"><button type="button" class="primary" id="cam-snap">${shop ? 'Check This Card' : 'Take Photo'}</button><button type="button" id="cam-stop">Cancel</button></div></div>
-  </div>
-  <div id="scan-out" aria-live="polite"></div>`;
+    <form id="typed" class="fallback" role="search"><label for="typed-q">No Photo? Type A Barcode, Toy Number, Or Name</label>
+      <div class="row"><input id="typed-q" type="text" autocomplete="off" placeholder="Like 074299123456, HCT05, or Twin Mill"><button type="submit">Look Up</button></div></form>
+  </section>
+  <section class="card step" aria-labelledby="step2"><h3 id="step2"><span class="stepno" aria-hidden="true">2</span>Step 2: Match</h3>
+    <div id="scan-out" aria-live="polite"><p class="muted">Your match shows here as Owned, Duplicate, Wishlist, or New.</p></div>
+    ${lensPanelHtml(false)}
+  </section>
+  <section class="card step" aria-labelledby="step3"><h3 id="step3"><span class="stepno" aria-hidden="true">3</span>Step 3: Auto-Sort</h3>
+    <div id="sort-out"><p class="muted">Once a car is matched, this shows the series, year, colour, and format it would sort under, and the automatic collections it would join.</p></div>
+  </section>`;
   const out = document.getElementById('scan-out');
+  const sortOut = document.getElementById('sort-out');
+
+  // Lens is a manual step: "Use These" takes the suggested fields to the Add Car form for you to check.
+  wireLensPanel((found) => {
+    const fields = { colour: found.colour, make: found.make, model: found.model, modelYear: found.modelYear, line: found.line, name: [found.make, found.model].filter(Boolean).join(' ') };
+    sessionStorage.setItem('hwk-prefill', JSON.stringify(Object.fromEntries(Object.entries(fields).filter(([, v]) => v))));
+    location.hash = '#/car/new';
+  });
 
   async function run(source) {
     out.innerHTML = '<div class="card"><p>Reading the card on this device...</p><div class="progress" role="progressbar" aria-label="Reading"><i></i></div></div>';
     try {
       const { image, canvas } = await pixelsFrom(source);
+      lastCanvas = canvas;
       const result = await recognise(image, cars, engines);
       showResult(result, canvas.toDataURL('image/jpeg', 0.6), shop);
     } catch (err) {
@@ -618,6 +753,15 @@ function viewScan(mode) {
     }
   }
   document.getElementById('scan-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) run(f); e.target.value = ''; });
+
+  // Typed fallback: the same answer as a scan, from a barcode, toy number, or name.
+  document.getElementById('typed').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = val('typed-q');
+    const found = lookupTyped(cars, q);
+    const digits = q.replace(/\D/g, '');
+    showResult({ ...found, codes: digits.length >= 8 ? [{ text: digits }] : [], ocrText: q }, null, shop);
+  });
 
   if (navigator.mediaDevices?.getUserMedia) {
     const startBtn = document.getElementById('cam-start');
@@ -641,37 +785,47 @@ function viewScan(mode) {
   function showResult(result, thumb, shopMode) {
     const car = result.car;
     const v = shopVerdict(car);
-    const via = { label: 'Pocket Fleet label', barcode: 'package barcode', 'toy-number': 'toy number', 'toy-number+name': 'toy number and name', 'name+series': 'name and series', name: 'name' }[result.via] || '';
-    let html = `<div class="verdict ${v.tone}" id="verdict" tabindex="-1" role="status"><p class="big"><span class="icon" aria-hidden="true">${v.icon}</span>${esc(v.label)}</p>`;
+    const via = { label: 'Pocket Fleet label', barcode: 'package barcode', 'toy-number': 'toy number', 'toy-number+name': 'toy number and name', 'name+series': 'name and series', name: 'name', 'typed-barcode': 'the barcode you typed', 'typed-toy-number': 'the toy number you typed', 'typed-name': 'the name you typed' }[result.via] || '';
+    const typed = result.typed !== undefined;
+    let html = `<div class="verdict ${v.tone}" id="verdict" tabindex="-1" role="status"><p class="big"><span class="icon" aria-hidden="true">${v.icon}</span>${esc(v.label)}${v.count ? ` <span class="count">${esc(v.count)}</span>` : ''}</p>`;
     if (car) {
       html += `<p><b>${esc(car.name)}</b> ${esc([car.series, car.year, car.toyNumber].filter(Boolean).join(' \u00b7 '))}</p><p>${esc(v.text)}</p>
-      <p class="hint">Found by ${esc(via)} (${esc(result.confidence)} confidence). ${result.confidence === 'exact' || result.confidence === 'high' ? '' : 'Please check it is the right car.'}</p>`;
+      <p class="hint">Found by ${esc(via)}${typed ? '.' : ` (${esc(result.confidence)} confidence). ${result.confidence === 'exact' || result.confidence === 'high' ? '' : 'Please check it is the right car.'}`}</p>`;
     } else {
       html += `<p>${esc(result.reason)}</p><p class="hint">The app does not guess. Pick from below or search by hand.</p>`;
     }
     html += '</div>';
-    if (car) {
-      html += `<div class="row" id="result-actions">
-        <button type="button" class="primary" id="act-owned">${isOwned(car) ? 'Add Another Copy' : 'Mark As Owned'}</button>
-        ${car.status === 'wishlist' || isOwned(car) ? '' : '<button type="button" id="act-wish">Add To Wishlist</button>'}
-        <a class="btn" href="#/car/${esc(car.id)}">Open Car</a>
-        <button type="button" id="act-wrong">Not This Car</button></div>`;
-    } else {
+    if (!car) {
       const sug = result.candidates || [];
       html += `${sug.length ? `<h3>Did You Mean</h3><ul class="cars">${sug.map((c) => `<li class="car"><a class="main" href="#/car/${esc(c.id)}"><span class="name">${esc(c.name)}</span><br><span class="muted">${esc([c.series, c.toyNumber].filter(Boolean).join(' \u00b7 '))}</span><br>${statusBadge(c)}</a></li>`).join('')}</ul>` : ''}
         <form id="manual" class="card" role="search"><label for="m-q">Search By Hand</label><input id="m-q" type="search" placeholder="Name, series or toy number"><div id="m-res"></div></form>
         <div class="row"><button type="button" class="primary" id="act-add">Add As New Car</button></div>`;
     }
-    html += `<details class="card"><summary>What The Scan Read</summary><img class="preview" src="${thumb}" alt="The photo that was scanned"><p class="hint">Codes: ${esc(result.codes.map((c) => c.text).join(', ') || 'none')}</p><p class="hint">Text: ${esc((result.ocrText || '').replace(/\s+/g, ' ').trim() || 'none')}</p>${result.error ? `<p class="hint">Text reader message: ${esc(result.error)}</p>` : ''}</details>`;
     out.innerHTML = html;
+    document.getElementById('lens-panel').open = document.getElementById('lens-panel').open || !car;
+
+    let draft = car ? { ...car } : null;
+    const readBox = `<details class="card"><summary>What The Scan Read</summary>${thumb ? `<img class="preview" src="${thumb}" alt="The photo that was scanned">` : ''}${typed ? `<p class="hint">You typed: ${esc(result.typed)}</p>` : `<p class="hint">Codes: ${esc((result.codes || []).map((c) => c.text).join(', ') || 'none')}</p><p class="hint">Text: ${esc((result.ocrText || '').replace(/\s+/g, ' ').trim() || 'none')}</p>`}${result.error ? `<p class="hint">Text reader message: ${esc(result.error)}</p>` : ''}</details>`;
+    if (car) {
+      sortOut.innerHTML = `<p class="muted">Where this car would sort when you save it. Press Change to edit one chip. Your changes are saved with Mark As Owned or Add To Wishlist.</p>
+        <div id="sort-preview"></div>
+        <div class="row" id="result-actions">
+          <button type="button" class="primary" id="act-owned">${isOwned(car) ? 'Add Another Copy' : 'Mark As Owned'}</button>
+          ${car.status === 'wishlist' || isOwned(car) ? '' : '<button type="button" id="act-wish">Add To Wishlist</button>'}
+          <a class="btn" href="#/car/${esc(car.id)}">Open Car</a>
+          <button type="button" id="act-wrong">Not This Car</button></div>${readBox}`;
+      mountSortPreview(document.getElementById('sort-preview'), { read: () => draft, write: (k, x) => { draft = { ...draft, [k]: x }; } });
+    } else {
+      sortOut.innerHTML = `<p class="muted">Nothing is matched yet, so there is nothing to sort. If you add it as a new car, the preview appears on the Add Car form.</p>${readBox}`;
+    }
     document.getElementById('verdict').focus();
-    const save = async (next, msg) => { await db.putCar(next); cars = await db.allCars(); toast(msg); showResult({ ...result, car: byId(next.id) }, thumb, shopMode); };
-    document.getElementById('act-owned')?.addEventListener('click', () => save(markOwned(car), 'Marked as owned.'));
-    document.getElementById('act-wish')?.addEventListener('click', () => save({ ...car, status: 'wishlist' }, 'Added to wishlist.'));
+    const save = async (next, msg) => { await db.putCar(next); cars = await loadCars(); toast(msg); showResult({ ...result, car: byId(next.id) }, thumb, shopMode); };
+    document.getElementById('act-owned')?.addEventListener('click', () => save(markOwned(draft), 'Marked as owned.'));
+    document.getElementById('act-wish')?.addEventListener('click', () => save({ ...draft, status: 'wishlist' }, 'Added to wishlist.'));
     document.getElementById('act-wrong')?.addEventListener('click', () => showResult({ ...result, car: null, outcome: 'not-sure', via: null, confidence: 'none', reason: 'Okay, that was not the car.', candidates: result.candidates }, thumb, shopMode));
     document.getElementById('act-add')?.addEventListener('click', () => {
       const t = parseCardText(result.ocrText || '');
-      sessionStorage.setItem('hwk-prefill', JSON.stringify({ toyNumber: t.toyNumbers[0] || '', barcode: (result.codes.find((c) => !String(c.text).startsWith('hwk:')) || {}).text || '' }));
+      sessionStorage.setItem('hwk-prefill', JSON.stringify({ toyNumber: t.toyNumbers[0] || '', barcode: ((result.codes || []).find((c) => !String(c.text).startsWith('hwk:')) || {}).text || '' }));
       location.hash = '#/car/new';
     });
     document.getElementById('manual')?.addEventListener('submit', (e) => e.preventDefault());
@@ -720,9 +874,10 @@ async function boot() {
     localStorage.setItem(THEME_KEY, next);
     applyTheme(next);
   });
-  cars = await db.allCars();
-  collections = (await db.getMeta('collections', [])).map(makeCollection);
+  cars = await loadCars();
+  collections = sanitizeCollections(await db.getMeta('collections', []));
   dismissed = await db.getMeta('dismissed', []);
+  if (!Array.isArray(dismissed)) dismissed = [];
   window.addEventListener('hashchange', route);
   await route();
   window.__hwkReady = true;

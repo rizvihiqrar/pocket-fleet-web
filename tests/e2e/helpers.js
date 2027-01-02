@@ -42,3 +42,22 @@ export async function deleteOnPage(page, what) {
   await page.getByRole('button', { name: `Delete ${what}` }).click();
   await page.waitForFunction((re) => new RegExp(re).test(location.hash), after.source);
 }
+
+// Writes a value straight into the app's own storage (the "meta" store), the way a restored or damaged
+// profile would look. The page is reloaded so the app reads it.
+export async function seedMeta(page, key, value) {
+  await page.evaluate(({ k, v }) => new Promise((resolve, reject) => {
+    const req = indexedDB.open('pocket-fleet', 1);
+    req.onsuccess = () => {
+      const t = req.result.transaction('meta', 'readwrite');
+      t.objectStore('meta').put(v, k);
+      t.oncomplete = () => { req.result.close(); resolve(); };
+      t.onerror = () => reject(t.error);
+    };
+    req.onerror = () => reject(req.error);
+  }), { k: key, v: value });
+  await page.reload();
+  await page.waitForFunction(() => window.__hwkReady === true);
+}
+
+export const autoCol = (id, name, rules, match = 'all') => ({ id, name, kind: 'auto', carIds: [], match, rules: rules.map(([field, value, op = 'is']) => ({ field, op, value, value2: '' })) });

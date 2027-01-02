@@ -16,6 +16,7 @@ src/
     library.js     makeCar, duplicates, missingBySeries, summary, shopVerdict   (pure)
     collections.js rules, manual and automatic membership, suggestions, group, sort, filter (pure)
     lens.js        pasted Lens title -> colour, make, model, year (pure)
+    autosort.js    Auto-Sort Preview: chips, automatic collections, collisions, owned count, overrides (pure)
     backup.js      JSON backup and CSV collection names (pure)
     csv.js         toCsv, fromCsv, mergeImport                                  (pure)
     label.js       QR payload + check, parse, SVG/canvas drawing, label selection
@@ -65,9 +66,17 @@ npm run preview     # serves dist/ on port 4377
    - anything weaker: **Not Sure**, with suggestions and a manual search.
 5. **Confirm.** The screen always shows what it found, how (label, barcode, toy number...), the confidence, and "Not This Car". Medium confidence adds "Please check it is the right car".
 
-Nothing is sent anywhere: no network calls are made at scan time (the offline test proves it).
+Nothing is sent anywhere: no network calls are made at scan time (the offline test proves it, and the scan tests check that no request leaves the app).
 
-Shop-trip verdicts (`shopVerdict`): owned is red with a cross and "Already Owned", on the wishlist is amber with a star, not owned is green with a tick, unsure has a question mark. The words carry the meaning; colour is a second signal.
+Instant result (`shopVerdict`) uses exactly four words: **Owned** (one copy, red, cross, "Owned x1"), **Duplicate** (two or more copies, red, cross, "Owned x2" and so on), **Wishlist** (amber, star), and **New** (not owned, green, tick). No match is **Not Sure** (question mark). The words carry the meaning; colour is a second signal. A typed barcode, toy number, or name (`lookupTyped` in `library.js`) gives the same kind of answer as a photo: one exact match, or Not Sure with candidates, never a guess among several.
+
+## Scan screen: Capture, Match, Auto-Sort
+
+The scan screen has three steps. **Capture** is the camera or photo file picker, plus the typed fallback. **Match** is the result above and the Lens panel. **Auto-Sort** is the preview below.
+
+**Auto-Sort Preview** (`src/lib/autosort.js`, pure, unit tested): `autoSortPreview(draft, collections, cars)` returns `{ chips, collections, collisions, duplicateCount }`. The four chips are Series, Year, Colour, and Format (Format is the car's packaging field, `condition`: carded, opened, loose, or damaged). `collections` lists the automatic collections the car would join, worked out with the same `ruleMatches` rules as the Collections screen (manual collections never take a car by themselves). `collisions` is filled when two or more automatic collections claim the car: a neutral note, never a block. `duplicateCount` is the owned copies of the same car already in the library (same id, same toy number, or same name and series; a package barcode alone is not used because cars can share one). `applyOverride(draft, key, value)` is the one-tap Change: it edits only that field, refuses a bad year or format with a plain message, and the preview is then computed again. Missing or malformed fields read as blank; malformed stored collections and cars are skipped (`sanitizeCollections`, `sanitizeCars`) and never thrown on. The preview is also shown on the Add Car form and follows the form fields.
+
+**Google Lens handoff is manual and never automatic.** Lens has no public API and cannot be embedded, so Pocket Fleet cannot send a photo to Lens or read what Lens finds. The panel gives three steps: **Copy Photo** (`navigator.clipboard.write` with a PNG, shown only where the browser supports it; a failure gives a plain message), **Open Google Lens** (a link to `https://lens.google.com/` with `target="_blank"` and `rel="noopener noreferrer"`), and paste the title Lens gives into the Lens Title box, then **Read It** (`parseLensTitle`). The panel says plainly that Lens is a separate Google service, that the photo leaves the device only if you give it to Lens yourself, and that Pocket Fleet itself uploads nothing. The copied photo stays in memory only and is never stored or sent by the app.
 
 ## Keeper labels
 
@@ -76,7 +85,7 @@ A label's text is `hwk:<car-id>.<check>`, where `<check>` is two base-36 charact
 - The QR is drawn on device with `qrcode-generator` (error correction M, quiet zone 4 modules), as SVG for the page and print sheet and on a canvas for the PNG download.
 - The id is a column in the CSV, so an export and import keeps every label valid.
 - **Print Labels** builds `#sheet` and calls `window.print()`. A print stylesheet hides the rest of the page. Two layouts: plain paper (45 mm cells with a dashed cut line) and a label sheet (3 across, 66.7 x 25.4 mm cells, no border).
-- In Shop Trip a QR label only helps for cars already logged; a card on the peg falls back to barcode and text.
+- In a scan a QR label only helps for cars already logged; a card on the peg falls back to barcode and text.
 
 ## Collections and rules
 
@@ -86,7 +95,7 @@ All in `src/lib/collections.js`, browser-free and unit tested. The data format i
 - Rule fields: colour, make, model, model year, release year, line, vehicle type, series, condition, tag. Tests: is, contains (model only), between (years only).
 - Suggestions: three or more cars with the same make, colour or model year offer "Create A Toyota Collection". Dismissed offers are stored and never repeat; an existing single-rule collection hides the offer.
 - Library: group by colour, make, model, model year, series, line, vehicle type, condition or date added (by month), sort by the same fields (blank last, newest first for dates), combined with the filters Owned, Wishlist, Duplicates, Treasure Hunts, Super Treasure Hunts and Missing.
-- **Paste A Lens Answer** (`lens.js`): no Google Lens call exists; the app links to Lens, the person pastes the title, a deterministic parser (built-in makes with aliases, built-in colours, year 1950 to this year, the rest is the model) shows a guess, and only the form is filled. Nothing is saved without Save Car.
+- **Google Lens handoff** (`lens.js`, manual): no Google Lens call exists; the app links to Lens, the person pastes the title, a deterministic parser (built-in makes with aliases, built-in colours, year 1950 to this year, the rest is the model) shows a guess, and only the form is filled. Nothing is saved without Save Car.
 - Fields added beyond the first version are justified in the data format file: make, model, model year, line, vehicle type, condition, date acquired, price, tags, date added.
 
 ## Library and CSV
@@ -131,12 +140,14 @@ npm run scanner:test       # about 2 to 3 minutes (OCR)
 
 | Layer | Command | Count |
 | --- | --- | --- |
-| Unit (node:test) | `npm run test:unit` | 66 |
-| Browser (Playwright, Chromium and Firefox) | `npm test` | 37 per browser |
+| Unit (node:test) | `npm run test:unit` | 79 |
+| Browser (Playwright, Chromium and Firefox) | `npm test` | 54 per browser |
 | Sub-path (served at /pocket-fleet-web/) | `npm run test:subpath` | 1 per browser |
 | Scanner set | `npm run scanner:test` | 53 images |
 
 Unit tests cover the library logic (own/want/duplicates, missing by series, shop verdicts), CSV round trips and id stability, the QR round trip (draw a label, decode the image, same id), tamper and unknown labels, the print sheet selection, OCR text parsing and the matcher.
+
+Unit tests also cover the Auto-Sort Preview (`tests/unit/autosort.test.js`): chips, rules, collisions, the owned count, malformed fields and stored records, and a Change on each chip. The scan browser tests (`tests/e2e/autosort.spec.js`) check the three steps, the Lens panel text and links, Copy Photo hidden or failing, the four result words, the typed fallback, Change on each chip, keyboard use, damaged stored collections, no request leaving the app, axe in both themes, and layout at 1440, 1280, and 390 px.
 
 Browser tests replace the camera by choosing a file (the synthetic images): red, green and amber verdicts with their words, a text-only read, Not Sure for a car not in the library, tampered and unknown labels, Mark As Owned, Not This Car, add-as-new prefill, library filters and search, CSV export and import through real downloads, per-car PNG download, print sheet counts, the theme toggle, keyboard reach, 44 pixel targets, axe (WCAG 2 A and AA) on every screen in light and dark with reduced motion, and the offline test.
 
@@ -146,7 +157,7 @@ Browser tests replace the camera by choosing a file (the synthetic images): red,
 node scripts/deliberate-breaks.mjs
 ```
 
-puts eighteen bugs into the code one at a time (tamper check ignored, id dropped from CSV, owned shown green, print sheet loses a label, unknown label matches a car, duplicates miscounted, missing-by-series miscounted, shared barcode guessed, look-alike repair removed, a year range with no upper bound, "all" rules acting as "any", suggestions at two cars, a dismissed suggestion offered again, blanks sorted first, the Lens parser accepting years before 1950 or forgetting aliases, the CSV dropping the collections column, rules lost from a collection), requires the unit tests to fail each time, and restores the code. Two more were done by hand against the browser tests: the offline cache lookup without `ignoreVary` (offline test fails) and the label check removed (tampered-label browser test fails). All were caught, then put back.
+puts twenty-seven bugs into the code one at a time (tamper check ignored, id dropped from CSV, owned shown green, print sheet loses a label, unknown label matches a car, duplicates miscounted, missing-by-series miscounted, shared barcode guessed, look-alike repair removed, a year range with no upper bound, "all" rules acting as "any", suggestions at two cars, a dismissed suggestion offered again, blanks sorted first, the Lens parser accepting years before 1950 or forgetting aliases, the CSV dropping the collections column, rules lost from a collection, two copies shown as Owned instead of Duplicate, a wishlist car shown as New, a shared typed barcode guessed, the collision check dropped, a malformed collection that throws, a manual collection joining by itself, the owned count ignoring quantity, a Change that edits the wrong field, any year accepted), requires the unit tests to fail each time, and restores the code. Four more were done by hand against the browser tests: Copy Photo shown when the browser cannot copy (its browser test fails), a Change that does not update the chips (its browser test fails), the offline cache lookup without `ignoreVary` (offline test fails) and the label check removed (tampered-label browser test fails). All were caught, then put back.
 
 ## Deploy to GitHub Pages
 
@@ -167,7 +178,7 @@ Roboto (bundled). Title Case headings and buttons. Primary button first, Cancel 
 
 ## Limits and decisions
 
-- Scanning approach (decided with the owner): photo plus card text and barcode, all on device. No Google Lens or any outside service, since none offers a public API a web app can call.
+- Scanning approach (decided with the owner): photo plus card text and barcode, all on device. The app makes no Google Lens or other outside call, since none offers a public API a web app can call. Lens is a manual handoff: the person copies the photo, opens Lens in another tab, and pastes the title back. The app never uploads the photo.
 - The starter catalogue is real model names with sample numbers; none of it is scraped or copied from a database.
 - The live camera needs https (or localhost); the file chooser works anywhere.
 - OCR quality on shiny, curved real cards is unmeasured. The app is built to say Not Sure rather than guess.
